@@ -1,0 +1,2773 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Nuestro Jardín Nocturno</title>
+
+  <!-- Meta tags para acceso directo en celular / GitHub Pages -->
+  <meta name="theme-color" content="#0B132B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nuestro Jardín" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fredoka:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Playfair Display', 'serif'],
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Quicksand', 'sans-serif'],
+            hand: ['Caveat', 'cursive'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       VARIABLES DE AMBIENTE (Lila Clásico / Toque Chocolate / Brisa Camarón)
+       ========================================================================= */
+    :root,
+    body[data-theme="lila"] {
+      --bg-top: #020817;
+      --bg-mid: #08204A;
+      --bg-bottom: #030B1E;
+      --radial-1: rgba(30, 96, 180, 0.34);
+      --radial-2: rgba(18, 110, 140, 0.24);
+      --card-bg: rgba(13, 19, 43, 0.78);
+      --card-bg-strong: rgba(10, 16, 38, 0.94);
+      --card-border: rgba(192, 132, 252, 0.34);
+      --card-border-hover: rgba(233, 213, 255, 0.72);
+      --accent: #A855F7;
+      --accent-soft: #C084FC;
+      --accent-light: #E9D5FF;
+      --accent-glow: rgba(168, 85, 247, 0.45);
+      --btn-from: #C084FC;
+      --btn-to: #F9A8D4;
+    }
+
+    body[data-theme="chocolate"] {
+      --bg-top: #181014;
+      --bg-mid: #271920;
+      --bg-bottom: #110A0D;
+      --radial-1: rgba(254, 215, 170, 0.20);
+      --radial-2: rgba(217, 155, 102, 0.16);
+      --card-bg: rgba(38, 24, 30, 0.80);
+      --card-bg-strong: rgba(27, 16, 21, 0.95);
+      --card-border: rgba(254, 215, 170, 0.30);
+      --card-border-hover: rgba(254, 240, 138, 0.62);
+      --accent: #D99B66;
+      --accent-soft: #FED7AA;
+      --accent-light: #FFF7ED;
+      --accent-glow: rgba(254, 215, 170, 0.34);
+      --btn-from: #FED7AA;
+      --btn-to: #FDE68A;
+    }
+
+    body[data-theme="camaron"] {
+      --bg-top: #0A1828;
+      --bg-mid: #112942;
+      --bg-bottom: #07111D;
+      --radial-1: rgba(255, 158, 170, 0.22);
+      --radial-2: rgba(254, 215, 170, 0.15);
+      --card-bg: rgba(15, 36, 58, 0.78);
+      --card-bg-strong: rgba(10, 26, 44, 0.94);
+      --card-border: rgba(255, 179, 198, 0.30);
+      --card-border-hover: rgba(255, 209, 220, 0.65);
+      --accent: #FB7185;
+      --accent-soft: #FDA4AF;
+      --accent-light: #FFE4E6;
+      --accent-glow: rgba(253, 164, 175, 0.34);
+      --btn-from: #FDA4AF;
+      --btn-to: #FED7AA;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 18% 12%, var(--radial-1), transparent 46%),
+        radial-gradient(circle at 82% 24%, var(--radial-2), transparent 46%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 54%, var(--bg-bottom) 100%);
+      color: #FFF9FE;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.8s ease;
+    }
+
+    /* Cielo fijo detrás de las estrellas */
+    #nightCanvas {
+      background:
+        radial-gradient(ellipse 75% 55% at 70% 36%, var(--radial-1), transparent 72%),
+        radial-gradient(ellipse 60% 45% at 25% 30%, var(--radial-2), transparent 70%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bottom) 100%);
+    }
+
+    /* Velo de Modo Buenas Noches */
+    #goodnightVeil {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 18%, rgba(10, 14, 40, 0.44), rgba(4, 6, 18, 0.76));
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.85s ease;
+      z-index: 20;
+    }
+    body.goodnight-mode #goodnightVeil { opacity: 1; }
+
+    /* Tarjeta principal kawaii */
+    .kawaii-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid var(--card-border);
+      box-shadow: 0 12px 32px rgba(4, 7, 18, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: border-color 0.35s ease, background 0.7s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .kawaii-card:hover { border-color: var(--card-border-hover); }
+
+    /* Tarjetas interactivas con hover suave (Cofre y Antojos) */
+    .hover-lift-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .hover-lift-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 14px 28px rgba(4, 7, 18, 0.45), 0 0 18px var(--accent-glow);
+    }
+
+    /* Botón degradado kawaii */
+    .kawaii-btn {
+      background: linear-gradient(135deg, var(--btn-from), var(--btn-to));
+      color: #1F1235;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 22px var(--accent-glow);
+      font-weight: 700;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .kawaii-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 26px var(--accent-glow);
+      filter: brightness(1.04);
+    }
+    .kawaii-btn:active { transform: translateY(1px) scale(0.98); }
+
+    /* Sombra sticker blanca para iconos SVG */
+    .sticker-svg {
+      filter: drop-shadow(0 3px 6px rgba(6, 10, 24, 0.45));
+    }
+
+    .accent-text { color: var(--accent-light); }
+    .accent-soft { color: var(--accent-soft); }
+    .accent-border { border-color: var(--card-border); }
+
+    /* Título Playfair Display con degradado clásico y fix para la "J" */
+    .title-gradient-classic {
+      background: linear-gradient(90deg, #F3E8FF 0%, #E9D5FF 52%, #FDE68A 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.25;
+      padding-bottom: 0.15em;
+      display: inline-block;
+    }
+
+    /* Animaciones suaves */
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.13); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.08); }
+      62% { transform: scale(1); }
+    }
+    .heart-beat { animation: heartBeat 1.85s ease-in-out infinite; }
+    .heart-beat-slow { animation: heartBeat 2.4s ease-in-out infinite; }
+
+    @keyframes lilacSway {
+      0%, 100% { transform: rotate(-2.5deg) translateY(0px); }
+      50% { transform: rotate(2.5deg) translateY(5px); }
+    }
+    .lilac-sway { animation: lilacSway 6.5s ease-in-out infinite; transform-origin: top left; }
+    .lilac-sway-right { animation: lilacSway 7.2s ease-in-out infinite reverse; transform-origin: top right; }
+
+    /* Portada "Ábreme" */
+    #introOverlay {
+      z-index: 2000;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(168, 128, 255, 0.28), transparent 55%),
+        radial-gradient(circle at 20% 80%, rgba(255, 179, 217, 0.18), transparent 45%),
+        linear-gradient(180deg, rgba(7, 13, 33, 0.92) 0%, rgba(11, 19, 43, 0.92) 58%, rgba(7, 11, 28, 0.94) 100%);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.8s ease;
+    }
+    #introOverlay.is-hidden {
+      opacity: 0;
+      transform: scale(1.05);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Pelusita animaciones (Salto alegre + colita + suspiro dormido) */
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(-10deg); }
+      50% { transform: rotate(22deg); }
+    }
+    .pelusita-tail { transform-origin: 244px 186px; animation: tailWag 1.05s ease-in-out infinite; }
+    .pelusita-tail.fast { animation-duration: 0.22s; }
+    .pelusita-tail.sleeping { animation: none; transform: rotate(-6deg); }
+
+    @keyframes pelusitaJump {
+      0% { transform: translateY(0) scale(1, 1); }
+      18% { transform: translateY(4px) scale(1.05, 0.94); }
+      45% { transform: translateY(-22px) scale(0.97, 1.05); }
+      70% { transform: translateY(-4px) scale(1.03, 0.97); }
+      85% { transform: translateY(-10px) scale(0.99, 1.02); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    .pelusita-jump {
+      transform-origin: 206px 205px;
+      animation: pelusitaJump 0.72s cubic-bezier(0.28, 0.84, 0.42, 1);
+    }
+
+    @keyframes sleepySigh {
+      0%, 100% { transform: scale(1) translateY(0); }
+      45% { transform: scale(1.02, 0.98) translateY(2px); }
+    }
+    .pelusita-sigh { transform-origin: 206px 205px; animation: sleepySigh 0.8s ease-in-out; }
+
+    @keyframes twinkleLight {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    .fairy-bulb { animation: twinkleLight 2.4s ease-in-out infinite; }
+
+    @keyframes zzzFloat {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.75); }
+      30% { opacity: 1; }
+      100% { opacity: 0; transform: translate(18px, -32px) scale(1.22); }
+    }
+    .zzz-float { animation: zzzFloat 2.4s ease-in-out infinite; }
+
+    /* Partículas flotantes (corazones, estrellas, huesos) */
+    @keyframes popParticle {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45) rotate(0deg); }
+      20% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.15) rotate(var(--rot)); }
+    }
+    .float-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 95;
+      animation: popParticle 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Cofre y Cupón Ticket */
+    #chestLidGroup { transform-origin: 90px 58px; transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .chest-opened #chestLidGroup { transform: translateY(-16px) rotate(-18deg); }
+
+    .coupon-ticket {
+      position: relative;
+      background: linear-gradient(135deg, rgba(216, 180, 254, 0.14), rgba(255, 179, 217, 0.12));
+      border: 2px dashed var(--accent-soft);
+      border-radius: 1.5rem;
+    }
+    .coupon-ticket::before,
+    .coupon-ticket::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--bg-mid);
+      border: 1.5px solid var(--card-border);
+      transform: translateY(-50%);
+    }
+    .coupon-ticket::before { left: -12px; }
+    .coupon-ticket::after { right: -12px; }
+
+    /* Tarjetas 3D Flip */
+    .flip-perspective {
+      perspective: 1100px;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-perspective:hover {
+      transform: translateY(-8px) scale(1.025);
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-card.is-flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.5rem;
+    }
+    .flip-back { transform: rotateY(180deg); }
+
+    /* Destello morado vibrante en el borde de las fotos */
+    .photo-glow-card {
+      border: 1.5px solid rgba(192, 132, 252, 0.45);
+      box-shadow: 0 12px 30px rgba(4, 7, 18, 0.55), 0 0 22px rgba(124, 58, 237, 0.32);
+      transition: border-color 0.32s ease, box-shadow 0.32s ease;
+    }
+    .flip-perspective:hover .photo-glow-card {
+      border-color: rgba(233, 213, 255, 0.82);
+      box-shadow: 0 18px 36px rgba(4, 7, 18, 0.65), 0 0 32px rgba(168, 85, 247, 0.58);
+    }
+
+    /* Sticky Notes */
+    @keyframes notePopIn {
+      0% { opacity: 0; transform: translateY(22px) scale(0.86) rotate(var(--tilt)); }
+      65% { opacity: 1; transform: translateY(-4px) scale(1.03) rotate(var(--tilt)); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(var(--tilt)); }
+    }
+    @keyframes noteWiggle {
+      0%, 100% { transform: scale(1) rotate(var(--tilt)); }
+      25% { transform: scale(1.06) rotate(calc(var(--tilt) - 4deg)); }
+      60% { transform: scale(1.04) rotate(calc(var(--tilt) + 4deg)); }
+    }
+    .sticky-note {
+      transform: rotate(var(--tilt));
+      animation: notePopIn 0.58s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 12px 26px rgba(4, 7, 18, 0.38);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+    .sticky-note:hover {
+      transform: translateY(-10px) scale(1.05) rotate(0deg);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.35), 0 0 28px rgba(255, 255, 255, 0.55), 0 0 42px rgba(216, 180, 254, 0.45);
+      z-index: 10;
+    }
+    .sticky-note.is-wiggling { animation: noteWiggle 0.48s ease-in-out; }
+    .sticky-note.is-leaving { opacity: 0; transform: translateY(16px) scale(0.85); transition: all 0.26s ease; }
+
+    /* Cupones guardados con el mismo resaltado luminoso en hover */
+    .saved-coupon-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease, background-color 0.28s ease;
+    }
+    .saved-coupon-card:hover {
+      transform: translateY(-4px) scale(1.015);
+      border-color: rgba(216, 180, 254, 0.75);
+      box-shadow: 0 10px 28px rgba(168, 85, 247, 0.35), 0 0 18px rgba(244, 180, 226, 0.25);
+    }
+
+    /* Reproductor Nocturno */
+    .player-glass {
+      background: rgba(15, 19, 38, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(192, 132, 252, 0.28);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    }
+    .player-icon-btn {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF9FE;
+      transition: background 0.2s ease, transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .player-icon-btn:hover {
+      background: rgba(192, 132, 252, 0.22);
+      border-color: rgba(249, 168, 212, 0.75);
+      box-shadow: 0 0 14px rgba(192, 132, 252, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .player-icon-btn svg { width: 16px; height: 16px; }
+
+    input[type="range"].volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      outline: none;
+    }
+    input[type="range"].volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 4px;
+      background: #F9A8D4;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 8px rgba(249, 168, 212, 0.6);
+      cursor: pointer;
+    }
+
+    /* Celular: el nombre de la canción va en su propia línea */
+    @media (max-width: 639px) {
+      #floatingPlayerBar > .player-glass { flex-wrap: wrap; gap: 6px 4px; padding-left: 8px; padding-right: 8px; border-radius: 1.5rem; }
+      #floatingPlayerBar .song-wrap { order: -1; flex: 0 0 100%; }
+      
+    }
+
+    /* Sobres "Ábrela cuando..." y ventana de sorpresas */
+    #modalSorpresa { z-index: 1600; background: rgba(2, 6, 20, 0.82); }
+    #fiestaCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #modalCarta {
+      position: relative;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      background: var(--card-bg-strong);
+      animation: cartaEntra 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes cartaEntra {
+      from { opacity: 0; transform: translateY(26px) scale(0.9); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes frascoMueve {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-7deg); }
+      60% { transform: rotate(6deg); }
+    }
+    .frasco-mueve { animation: frascoMueve 0.5s ease-in-out; transform-origin: bottom center; }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #070D21; }
+    ::-webkit-scrollbar-thumb { background: rgba(216, 180, 254, 0.35); border-radius: 999px; }
+  </style>
+</head>
+
+<body data-theme="lila" class="font-sans antialiased pb-52 selection:bg-pink-300/40 selection:text-white">
+  <!-- =========================================================================
+       2. FONDO DINÁMICO: BOLITAS LUMINOSAS / DESTELLOS SUAVES FLOTANDO
+       ========================================================================= -->
+  <canvas id="nightCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- RAMITAS DE LILAS SUAVES Y ORGÁNICAS EN LAS ESQUINAS (FUERA DEL ENCABEZADO) -->
+  <div class="fixed top-0 left-0 pointer-events-none z-10 lilac-sway opacity-75">
+    <svg class="w-28 h-28 sm:w-40 sm:h-40" viewBox="0 0 140 140" fill="none">
+      <defs>
+        <linearGradient id="lilacStem" x1="0" y1="0" x2="110" y2="120" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#7C3AED" stop-opacity="0.2" />
+        </linearGradient>
+      </defs>
+      <path d="M-4 -4 C28 24, 62 56, 98 112" stroke="url(#lilacStem)" stroke-width="2.5" stroke-linecap="round" />
+      <circle cx="24" cy="24" r="11" fill="#C084FC" fill-opacity="0.32" />
+      <circle cx="38" cy="36" r="9" fill="#E9D5FF" fill-opacity="0.38" />
+      <circle cx="22" cy="40" r="8" fill="#A78BFA" fill-opacity="0.34" />
+      <circle cx="52" cy="54" r="12" fill="#D8B4FE" fill-opacity="0.30" />
+      <circle cx="40" cy="64" r="8" fill="#F9A8D4" fill-opacity="0.26" />
+      <circle cx="68" cy="74" r="10" fill="#C084FC" fill-opacity="0.34" />
+      <circle cx="58" cy="86" r="7.5" fill="#E9D5FF" fill-opacity="0.32" />
+      <circle cx="82" cy="92" r="8" fill="#A78BFA" fill-opacity="0.28" />
+    </svg>
+  </div>
+
+  <div class="fixed top-0 right-0 pointer-events-none z-10 lilac-sway-right opacity-75">
+    <svg class="w-28 h-28 sm:w-40 sm:h-40 scale-x-[-1]" viewBox="0 0 140 140" fill="none">
+      <path d="M-4 -4 C28 24, 62 56, 98 112" stroke="url(#lilacStem)" stroke-width="2.5" stroke-linecap="round" />
+      <circle cx="24" cy="24" r="11" fill="#C084FC" fill-opacity="0.32" />
+      <circle cx="38" cy="36" r="9" fill="#E9D5FF" fill-opacity="0.38" />
+      <circle cx="22" cy="40" r="8" fill="#A78BFA" fill-opacity="0.34" />
+      <circle cx="52" cy="54" r="12" fill="#D8B4FE" fill-opacity="0.30" />
+      <circle cx="40" cy="64" r="8" fill="#F9A8D4" fill-opacity="0.26" />
+      <circle cx="68" cy="74" r="10" fill="#C084FC" fill-opacity="0.34" />
+      <circle cx="58" cy="86" r="7.5" fill="#E9D5FF" fill-opacity="0.32" />
+      <circle cx="82" cy="92" r="8" fill="#A78BFA" fill-opacity="0.28" />
+    </svg>
+  </div>
+
+  <!-- Velo nocturno -->
+  <div id="goodnightVeil"></div>
+
+  <!-- BOTÓN FLOTANTE PARA VOLVER A MOSTRAR EL MENSAJE DE BUENAS NOCHES -->
+  <button id="btnRestoreGoodnight" class="hidden fixed top-4 right-4 z-40 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0F172A]/95 border-2 border-amber-200/70 text-amber-100 text-xs sm:text-sm font-bold shadow-xl hover:scale-105 transition">
+    <svg class="w-4 h-4 sticker-svg" viewBox="0 0 24 24" fill="none">
+      <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" fill="#FEF08A" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    Ver mensajito
+  </button>
+
+  <!-- =========================================================================
+       1. PORTADA DE ENTRADA ("ÁBREME") — CORAZÓN KAWAII CON MOÑITO Y BORDE BLANCO
+       ========================================================================= -->
+  <div id="introOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 text-center">
+    <div class="max-w-md w-full flex flex-col items-center">
+      <button id="introHeartBtn" aria-label="Abrir Nuestro Jardín Nocturno" class="group relative focus:outline-none mb-5">
+        <div class="absolute -inset-8 rounded-full bg-purple-400/30 blur-3xl group-hover:bg-pink-300/35 transition duration-500"></div>
+        <svg class="w-44 h-44 sm:w-52 sm:h-52 heart-beat-slow relative z-10 drop-shadow-[0_14px_30px_rgba(196,181,253,0.45)]" viewBox="0 0 200 185" fill="none">
+          <defs>
+            <linearGradient id="introHeartGrad" x1="30" y1="30" x2="170" y2="160" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FBCFE8" />
+              <stop offset="50%" stop-color="#D8B4FE" />
+              <stop offset="100%" stop-color="#A78BFA" />
+            </linearGradient>
+          </defs>
+          <!-- Brillitos alrededor -->
+          <path d="M24 54 L28 44 L32 54 L42 58 L32 62 L28 72 L24 62 L14 58 Z" fill="#FEF08A" />
+          <path d="M168 42 L171 34 L174 42 L182 45 L174 48 L171 56 L168 48 L160 45 Z" fill="#E9D5FF" />
+          <circle cx="30" cy="134" r="4.5" fill="#C4B5FD" />
+          <circle cx="172" cy="128" r="4.5" fill="#F9A8D4" />
+
+          <!-- Corazón suave degradado rosa-lila con borde blanco grueso -->
+          <path d="M100 162 C96 159 26 112 26 66 C26 39 48 22 72 22 C86 22 95 29 100 37 C105 29 114 22 128 22 C152 22 174 39 174 66 C174 112 104 159 100 162 Z"
+                fill="url(#introHeartGrad)" stroke="#FFFFFF" stroke-width="6.5" stroke-linejoin="round" />
+
+          <!-- Brillo blanco curvo -->
+          <path d="M46 66 C46 50 57 40 70 40" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.85" />
+          <circle cx="46" cy="80" r="3.5" fill="#FFFFFF" opacity="0.85" />
+
+          <!-- Moñito kawaii blanco/rosa arriba -->
+          <g transform="translate(100, 32)">
+            <path d="M-4 0 C-18 -14 -30 -6 -24 6 C-18 14 -8 8 -4 2 Z" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="2.5" />
+            <path d="M4 0 C18 -14 30 -6 24 6 C18 14 8 8 4 2 Z" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="2.5" />
+            <circle cx="0" cy="1" r="7" fill="#F9A8D4" stroke="#FFFFFF" stroke-width="2.5" />
+          </g>
+        </svg>
+      </button>
+
+      <h1 class="font-display text-3xl sm:text-5xl font-bold text-white tracking-tight drop-shadow">
+        Nuestro Jardín Nocturno
+      </h1>
+      <p class="mt-2.5 text-sm sm:text-base text-purple-100/90 font-semibold">
+        Tengo un lugarcito especial para ti... • Desde el 10 de junio
+      </p>
+
+      <button id="introOpenBtn" class="kawaii-btn mt-7 px-9 py-3.5 rounded-full font-display text-lg tracking-wide inline-flex items-center gap-2">
+        <span>Ábreme ♥</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       CONTENEDOR PRINCIPAL
+       ========================================================================= -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-10">
+
+    <!-- =======================================================================
+         3. ENCABEZADO Y CONTADOR
+         ======================================================================= -->
+    <header class="kawaii-card rounded-[2rem] p-6 sm:p-8 text-center relative">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-5">
+        <!-- Cápsula izquierda #2E1D5B con corazón kawaii con borde blanco -->
+        <span class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-purple-100 border border-purple-400/45 shadow-sm" style="background-color: #2E1D5B;">
+          <svg class="w-4 h-4 heart-beat shrink-0 sticker-svg" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.5C11.5 20.1 3 14.2 3 8.5C3 5.5 5.4 3.5 8 3.5C9.8 3.5 11.2 4.5 12 5.8C12.8 4.5 14.2 3.5 16 3.5C18.6 3.5 21 5.5 21 8.5C21 14.2 12.5 20.1 12 20.5Z" fill="#F9A8D4" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          Desde el 10 de junio de 2026
+        </span>
+
+        <!-- Cápsula derecha #0F172A con luna kawaii -->
+        <button id="btnGoodnight" class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-purple-100 border border-purple-400/35 hover:border-purple-300/75 transition active:scale-95 shadow-sm" style="background-color: #0F172A;">
+          <svg class="w-4 h-4 shrink-0 sticker-svg" viewBox="0 0 24 24" fill="none">
+            <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" fill="#FEF08A" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+          <span id="goodnightLabel">Modo Buenas Noches</span>
+        </button>
+      </div>
+
+      <!-- Título con fix de descendente para que la "J" nunca se recorte -->
+      <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold title-gradient-classic tracking-tight">
+        Nuestro Jardín Nocturno
+      </h1>
+      <p class="mt-1.5 text-sm sm:text-base text-purple-100/80 max-w-xl mx-auto font-medium">
+        Un rinconcito bajo el cielo azul noche, lleno de lilas, música bonita y nuestros recuerdos favoritos.
+      </p>
+
+      <!-- Contador en tiempo real -->
+      <div class="mt-7 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
+        <div class="hover-lift-card rounded-2xl bg-[#0A1128]/75 border accent-border py-3.5 px-2">
+          <div id="countDays" class="font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">0</div>
+          <div class="text-[11px] font-bold uppercase tracking-widest accent-soft mt-0.5">Días</div>
+        </div>
+        <div class="hover-lift-card rounded-2xl bg-[#0A1128]/75 border accent-border py-3.5 px-2">
+          <div id="countHours" class="font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">00</div>
+          <div class="text-[11px] font-bold uppercase tracking-widest accent-soft mt-0.5">Horas</div>
+        </div>
+        <div class="hover-lift-card rounded-2xl bg-[#0A1128]/75 border accent-border py-3.5 px-2">
+          <div id="countMinutes" class="font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">00</div>
+          <div class="text-[11px] font-bold uppercase tracking-widest accent-soft mt-0.5">Minutos</div>
+        </div>
+        <div class="hover-lift-card rounded-2xl bg-[#0A1128]/75 border accent-border py-3.5 px-2">
+          <div id="countSeconds" class="font-display text-2xl sm:text-3xl font-bold accent-soft tabular-nums">00</div>
+          <div class="text-[11px] font-bold uppercase tracking-widest accent-soft mt-0.5">Segundos</div>
+        </div>
+      </div>
+
+      <!-- Próximos festejos -->
+      <div class="mt-4 flex flex-col sm:flex-row justify-center gap-3 max-w-2xl mx-auto">
+        <div id="cajaAnioNuevo" class="hidden flex-1 rounded-2xl bg-amber-300/10 border border-amber-200/40 px-4 py-3">
+          <p class="text-[11px] font-bold uppercase tracking-widest text-amber-200">Nuestro primer Año Nuevo</p>
+          <p id="textoAnioNuevo" class="font-display text-lg font-bold text-white tabular-nums mt-0.5"></p>
+          <button id="btnAnioNuevo" class="hidden kawaii-btn mt-2 px-4 py-1.5 rounded-full text-xs">Ver mensaje ✨</button>
+        </div>
+        <div class="flex-1 rounded-2xl bg-pink-300/10 border border-pink-200/40 px-4 py-3">
+          <p class="text-[11px] font-bold uppercase tracking-widest text-pink-200">Nuestro día 10</p>
+          <p id="textoMes" class="font-display text-lg font-bold text-white mt-0.5"></p>
+          <button id="btnFestejoMes" class="hidden kawaii-btn mt-2 px-4 py-1.5 rounded-full text-xs">Ver sorpresa ♥</button>
+        </div>
+      </div>
+
+      <!-- 4. Banner de Buenas Noches (con botón Ocultar que activa el botón flotante) -->
+      <div id="goodnightBanner" class="hidden relative z-30 mt-6 rounded-2xl bg-[#0F172A]/95 border border-amber-200/45 p-5 text-center shadow-lg">
+        <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-200 mb-1.5">
+          <span>✦</span> Dulces sueños, mi amor <span>✦</span>
+        </div>
+        <p id="goodnightMessage" class="font-hand text-2xl sm:text-3xl text-purple-50 leading-snug"></p>
+        <div class="mt-4 flex flex-wrap justify-center gap-2.5">
+          <button id="btnNextGoodnightMsg" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white transition">
+            Otro mensajito
+          </button>
+          <button id="btnCloseGoodnightBanner" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white/5 hover:bg-white/15 text-purple-200 transition">
+            Ocultar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         5. EL CUARTITO DE PELUSITA (SALTO + CORAZONES/ESTRELLAS/HUESOS + A MIMIR)
+         ======================================================================= -->
+    <section class="kawaii-card rounded-[2rem] p-6 sm:p-8 relative overflow-hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white flex items-center gap-2.5">
+            <!-- Huellita sticker con borde blanco -->
+            <svg class="w-8 h-8 shrink-0 sticker-svg" viewBox="0 0 36 36" fill="none">
+              <ellipse cx="18" cy="24" rx="7.5" ry="5.5" fill="#F9A8D4" stroke="#FFFFFF" stroke-width="2.2"/>
+              <circle cx="9.5" cy="16" r="3.2" fill="#D8B4FE" stroke="#FFFFFF" stroke-width="2"/>
+              <circle cx="15" cy="11.5" r="3.4" fill="#D8B4FE" stroke="#FFFFFF" stroke-width="2"/>
+              <circle cx="21" cy="11.5" r="3.4" fill="#D8B4FE" stroke="#FFFFFF" stroke-width="2"/>
+              <circle cx="26.5" cy="16" r="3.2" fill="#D8B4FE" stroke="#FFFFFF" stroke-width="2"/>
+            </svg>
+            El Cuartito de Pelusita
+          </h2>
+          <p class="text-xs sm:text-sm text-purple-100/75 mt-0.5">
+            Tócalo para acariciarlo, dale un huesito o ponlo a mimir en su camita lila.
+          </p>
+        </div>
+
+        <span id="pelusitaStatusBadge" class="self-start sm:self-auto px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-300/20 text-emerald-200 border border-emerald-300/40">
+          Despierto y feliz
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Cuartito + Pelusita -->
+        <div class="lg:col-span-7">
+          <div id="pelusitaStage" class="relative rounded-3xl overflow-hidden border border-purple-300/30 shadow-lg bg-[#0C1430] cursor-pointer select-none">
+            <svg class="w-full h-auto block" viewBox="0 0 420 270" fill="none">
+              <defs>
+                <linearGradient id="roomWall" x1="0" y1="0" x2="0" y2="270" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#141F46" />
+                  <stop offset="72%" stop-color="#1C2957" />
+                  <stop offset="100%" stop-color="#101836" />
+                </linearGradient>
+                <linearGradient id="windowSky" x1="0" y1="30" x2="0" y2="155" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#060B1E" />
+                  <stop offset="100%" stop-color="#1D2B5E" />
+                </linearGradient>
+              </defs>
+
+              <rect width="420" height="270" fill="url(#roomWall)" />
+              <rect y="195" width="420" height="75" fill="#101836" />
+              <line x1="0" y1="195" x2="420" y2="195" stroke="#D8B4FE" stroke-opacity="0.24" stroke-width="2" />
+
+              <!-- Ventana nocturna -->
+              <path d="M148 156 L148 82 C148 48 272 48 272 82 L272 156 Z" fill="url(#windowSky)" stroke="#D8B4FE" stroke-opacity="0.45" stroke-width="3" />
+              <path d="M236 78 A13 13 0 1 1 222 65 A10 10 0 0 0 236 78 Z" fill="#FEF08A" />
+              <circle cx="176" cy="84" r="2" fill="#FFF9FE" />
+              <circle cx="196" cy="70" r="1.8" fill="#D8B4FE" />
+              <circle cx="170" cy="112" r="1.8" fill="#F9A8D4" />
+              <circle cx="246" cy="114" r="2" fill="#FEF08A" />
+              <line x1="210" y1="54" x2="210" y2="156" stroke="#D8B4FE" stroke-opacity="0.30" stroke-width="2.5" />
+              <line x1="148" y1="112" x2="272" y2="112" stroke="#D8B4FE" stroke-opacity="0.30" stroke-width="2.5" />
+              <rect x="140" y="154" width="140" height="8" rx="4" fill="#2A386E" />
+
+              <!-- Guirnalda de lucecitas -->
+              <path d="M10 18 Q105 46 210 22 Q315 46 410 18" stroke="#E9D5FF" stroke-opacity="0.45" stroke-width="1.6" fill="none" />
+              <circle cx="56" cy="30" r="4.5" fill="#FEF08A" class="fairy-bulb" />
+              <circle cx="116" cy="33" r="4.5" fill="#F9A8D4" class="fairy-bulb" style="animation-delay:0.5s" />
+              <circle cx="176" cy="25" r="4.5" fill="#A7F3D0" class="fairy-bulb" style="animation-delay:1s" />
+              <circle cx="244" cy="25" r="4.5" fill="#D8B4FE" class="fairy-bulb" style="animation-delay:0.3s" />
+              <circle cx="304" cy="33" r="4.5" fill="#FEF08A" class="fairy-bulb" style="animation-delay:0.8s" />
+              <circle cx="364" cy="30" r="4.5" fill="#F9A8D4" class="fairy-bulb" style="animation-delay:1.2s" />
+
+              <!-- Macetita kawaii -->
+              <g transform="translate(36, 146)">
+                <path d="M12 36 L44 36 L39 58 L17 58 Z" fill="#C4B5FD" stroke="#FFFFFF" stroke-width="1.8" />
+                <rect x="9" y="31" width="38" height="7" rx="3.5" fill="#E9D5FF" stroke="#FFFFFF" stroke-width="1.8" />
+                <path d="M28 31 C24 20 20 14 18 8" stroke="#A7F3D0" stroke-width="2.5" stroke-linecap="round" />
+                <path d="M28 31 C31 18 35 12 38 7" stroke="#A7F3D0" stroke-width="2.5" stroke-linecap="round" />
+                <circle cx="17" cy="9" r="5" fill="#E9D5FF" />
+                <circle cx="23" cy="14" r="4.5" fill="#D8B4FE" />
+                <circle cx="38" cy="8" r="5" fill="#F9A8D4" />
+              </g>
+
+              <!-- Camita acolchada lila -->
+              <ellipse cx="210" cy="232" rx="112" ry="26" fill="#090F24" fill-opacity="0.6" />
+              <rect x="108" y="196" width="204" height="42" rx="21" fill="#23326B" stroke="#D8B4FE" stroke-opacity="0.45" stroke-width="2.5" />
+              <ellipse cx="210" cy="204" rx="92" ry="18" fill="#C4B5FD" fill-opacity="0.50" />
+              <ellipse cx="210" cy="208" rx="78" ry="13" fill="#F3E8FF" fill-opacity="0.35" />
+
+              <!-- PELUSITA -->
+              <g id="pelusitaGroup">
+                <g id="pelusitaTail" class="pelusita-tail">
+                  <circle cx="256" cy="176" r="14" fill="#F8F1E7" />
+                  <circle cx="266" cy="167" r="10" fill="#FFFDF9" />
+                </g>
+
+                <circle cx="206" cy="182" r="34" fill="#F8F1E7" />
+                <circle cx="182" cy="186" r="21" fill="#FFFDF9" />
+                <circle cx="232" cy="186" r="22" fill="#F8F1E7" />
+                <circle cx="206" cy="166" r="24" fill="#FFFDF9" />
+
+                <!-- Cobijita (Modo Dormido) -->
+                <path id="pelusitaBlanket" class="hidden" d="M164 186 Q206 170 250 186 L256 214 Q206 226 158 214 Z" fill="#C4B5FD" stroke="#FFFFFF" stroke-width="2" />
+
+                <ellipse cx="184" cy="206" rx="13" ry="9" fill="#FFFDF9" />
+                <ellipse cx="228" cy="206" rx="13" ry="9" fill="#FFFDF9" />
+
+                <!-- Collar lila con medalla -->
+                <path d="M180 162 Q206 175 232 162" stroke="#8B5CF6" stroke-width="6.5" stroke-linecap="round" />
+                <circle cx="206" cy="171" r="6" fill="#FDE047" stroke="#FFFFFF" stroke-width="1.5" />
+
+                <!-- Orejas esponjosas -->
+                <circle cx="166" cy="134" r="17" fill="#EFE4D6" />
+                <circle cx="162" cy="148" r="13" fill="#E8DAC8" />
+                <circle cx="246" cy="134" r="17" fill="#EFE4D6" />
+                <circle cx="250" cy="148" r="13" fill="#E8DAC8" />
+
+                <!-- Cabeza esponjosa -->
+                <circle cx="206" cy="130" r="32" fill="#FFFDF9" />
+                <circle cx="186" cy="112" r="16" fill="#FFFDF9" />
+                <circle cx="206" cy="105" r="19" fill="#FFFDF9" />
+                <circle cx="226" cy="112" r="16" fill="#FFFDF9" />
+                <circle cx="182" cy="140" r="15" fill="#F8F1E7" />
+                <circle cx="230" cy="140" r="15" fill="#F8F1E7" />
+
+                <!-- Gorrito de dormir (Modo Dormido) -->
+                <g id="pelusitaNightcap" class="hidden">
+                  <path d="M184 106 Q206 76 238 92 L226 110 Z" fill="#93C5FD" stroke="#FFFFFF" stroke-width="2" />
+                  <circle cx="240" cy="92" r="6" fill="#FEF08A" stroke="#FFFFFF" stroke-width="1.5" />
+                </g>
+
+                <!-- Chapitas rosadas -->
+                <ellipse id="pelusitaBlushL" cx="182" cy="139" rx="7" ry="4" fill="#FF9EBB" fill-opacity="0.55" style="transition: fill-opacity 0.3s ease;" />
+                <ellipse id="pelusitaBlushR" cx="230" cy="139" rx="7" ry="4" fill="#FF9EBB" fill-opacity="0.55" style="transition: fill-opacity 0.3s ease;" />
+
+                <!-- OJOS ABIERTOS -->
+                <g id="pelusitaEyesOpen">
+                  <circle cx="192" cy="130" r="5.5" fill="#23153C" />
+                  <circle cx="194" cy="128" r="2.1" fill="#FFFFFF" />
+                  <circle cx="220" cy="130" r="5.5" fill="#23153C" />
+                  <circle cx="222" cy="128" r="2.1" fill="#FFFFFF" />
+                </g>
+
+                <!-- OJOS CERRADOS FELICES (^ ^) -->
+                <g id="pelusitaEyesHappy" class="hidden">
+                  <path d="M185 132 Q192 124 199 132" stroke="#23153C" stroke-width="2.8" stroke-linecap="round" fill="none" />
+                  <path d="M213 132 Q220 124 227 132" stroke="#23153C" stroke-width="2.8" stroke-linecap="round" fill="none" />
+                </g>
+
+                <!-- OJOS DORMIDOS (u u) -->
+                <g id="pelusitaEyesSleep" class="hidden">
+                  <path d="M185 131 Q192 137 199 131" stroke="#23153C" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                  <path d="M213 131 Q220 137 227 131" stroke="#23153C" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                </g>
+
+                <!-- Naricita y boquita -->
+                <ellipse cx="206" cy="138" rx="5.2" ry="3.8" fill="#23153C" />
+                <path d="M199 145 Q206 151 213 145" stroke="#23153C" stroke-width="2.2" stroke-linecap="round" fill="none" />
+
+                <!-- Zzz flotantes -->
+                <g id="pelusitaZzz" class="hidden">
+                  <text x="252" y="106" fill="#E9D5FF" font-family="Fredoka, sans-serif" font-size="18" font-weight="700" class="zzz-float">Z</text>
+                  <text x="268" y="90" fill="#F9A8D4" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" class="zzz-float" style="animation-delay:0.65s">z</text>
+                  <text x="281" y="77" fill="#FEF08A" font-family="Fredoka, sans-serif" font-size="11" font-weight="700" class="zzz-float" style="animation-delay:1.2s">z</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Panel de diálogo y botones -->
+        <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+          <div class="rounded-3xl bg-black/25 border accent-border p-5">
+            <span id="pelusitaSpeakerLabel" class="text-[11px] font-bold uppercase tracking-wider accent-soft">Pelusita dice:</span>
+            <p id="pelusitaSpeech" class="font-hand text-2xl sm:text-3xl text-white mt-1.5 leading-snug">
+              ¡Guau! Qué bonito verte por aquí en nuestro jardín nocturno.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3">
+            <!-- Acariciar -->
+            <button id="btnPet" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-300/40 text-xs sm:text-sm font-bold text-white transition active:scale-95">
+              <svg class="w-5 h-5 sticker-svg shrink-0" viewBox="0 0 24 24" fill="none">
+                <path d="M12 20.5C11.5 20.1 3 14.2 3 8.5C3 5.5 5.4 3.5 8 3.5C9.8 3.5 11.2 4.5 12 5.8C12.8 4.5 14.2 3.5 16 3.5C18.6 3.5 21 5.5 21 8.5C21 14.2 12.5 20.1 12 20.5Z" fill="#F9A8D4" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+              Acariciar
+            </button>
+
+            <!-- Dar premio (HUESO kawaii claro con borde blanco) -->
+            <button id="btnTreat" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-amber-400/15 hover:bg-amber-400/30 border border-amber-200/45 text-xs sm:text-sm font-bold text-white transition active:scale-95">
+              <svg class="w-6 h-6 sticker-svg shrink-0" viewBox="0 0 36 24" fill="none">
+                <path d="M9 9.5A3.8 3.8 0 1 1 6.5 4.2A3.8 3.8 0 0 1 10.6 7.5H25.4A3.8 3.8 0 1 1 29.5 4.2A3.8 3.8 0 1 1 27 9.5V14.5A3.8 3.8 0 1 1 29.5 19.8A3.8 3.8 0 0 1 25.4 16.5H10.6A3.8 3.8 0 1 1 6.5 19.8A3.8 3.8 0 1 1 9 14.5Z" fill="#FEF3C7" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+              </svg>
+              Dar premio
+            </button>
+
+            <!-- Mimar -->
+            <button id="btnCuddle" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-pink-400/15 hover:bg-pink-400/30 border border-pink-200/45 text-xs sm:text-sm font-bold text-white transition active:scale-95">
+              <svg class="w-5 h-5 sticker-svg shrink-0" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5L12 2z" fill="#FEF08A" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+              </svg>
+              Mimar
+            </button>
+
+            <!-- A mimir -->
+            <button id="btnSleepToggle" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-indigo-400/20 hover:bg-indigo-400/35 border border-indigo-300/45 text-xs sm:text-sm font-bold text-white transition active:scale-95">
+              <svg class="w-5 h-5 sticker-svg shrink-0" viewBox="0 0 24 24" fill="none">
+                <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" fill="#93C5FD" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+              </svg>
+              <span id="sleepToggleLabel">A mimir</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         7 & 8. MESA DE ANTOJOS (STICKERS CON BORDE BLANCO + AMBIENTES)
+         ======================================================================= -->
+    <section class="kawaii-card rounded-[2rem] p-6 sm:p-8">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white flex items-center gap-2.5">
+            <svg class="w-8 h-8 shrink-0 sticker-svg" viewBox="0 0 40 40" fill="none">
+              <rect x="7" y="6" width="26" height="28" rx="6" fill="#8B5A3C" stroke="#FFFFFF" stroke-width="2.5"/>
+              <path d="M7 22 L33 17 L33 30 C33 32.5 31 34 28.5 34 L11.5 34 C9 34 7 32.5 7 30 Z" fill="#F43F5E" stroke="#FFFFFF" stroke-width="2.2"/>
+              <circle cx="16" cy="27" r="1.5" fill="#FFFFFF"/>
+              <circle cx="24" cy="27" r="1.5" fill="#FFFFFF"/>
+              <path d="M18.5 29 Q20 30.5 21.5 29" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Mesa de Antojos (Solo para ti)
+          </h2>
+          <p class="text-xs sm:text-sm text-purple-100/75 mt-1">
+            Porque a Pelusita le hacen daño, pero a ti te encantan. Abre uno para leer la frase secreta del envoltorio.
+          </p>
+        </div>
+
+        <!-- Selector funcional de Ambiente -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-purple-200/80 mr-1">Ambiente:</span>
+          <button data-theme="lila" class="theme-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition bg-purple-400/25 border-purple-300 text-white ring-2 ring-white/70">
+            Lila Clásico
+          </button>
+          <button data-theme="chocolate" class="theme-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition bg-white/5 border-amber-300/40 text-amber-200 hover:bg-amber-400/15">
+            Toque Chocolate
+          </button>
+          <button data-theme="camaron" class="theme-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition bg-white/5 border-rose-300/40 text-rose-200 hover:bg-rose-400/15">
+            Brisa Camarón
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Carlos V sticker con borde blanco -->
+        <button data-snack="carlosv" class="snack-btn hover-lift-card group text-left rounded-3xl p-5 bg-black/25 border border-amber-200/35">
+          <div class="flex items-center justify-between">
+            <svg class="w-14 h-14 sticker-svg group-hover:scale-110 transition" viewBox="0 0 64 64" fill="none">
+              <rect x="13" y="8" width="38" height="48" rx="9" fill="#8B5A3C" stroke="#FFFFFF" stroke-width="3.5"/>
+              <rect x="19" y="14" width="10" height="9" rx="2" fill="#A9714E"/>
+              <rect x="35" y="14" width="10" height="9" rx="2" fill="#A9714E"/>
+              <path d="M12 34 L52 27 L52 49 C52 53 49 56 45 56 L19 56 C15 56 12 53 12 49 Z" fill="#F43F5E" stroke="#FFFFFF" stroke-width="3"/>
+              <circle cx="25" cy="43" r="2.2" fill="#FFFFFF"/>
+              <circle cx="39" cy="43" r="2.2" fill="#FFFFFF"/>
+              <path d="M29 46 Q32 49 35 46" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-amber-200/20 text-amber-100 border border-amber-200/35">Abrir envoltorio</span>
+          </div>
+          <h3 class="mt-3 font-display text-lg font-bold text-white">Carlos V</h3>
+          <p class="text-xs text-purple-100/75 mt-0.5">El rey de los chocolates con mensajito secreto adentro.</p>
+        </button>
+
+        <!-- Kinder Delice sticker con borde blanco -->
+        <button data-snack="kinder" class="snack-btn hover-lift-card group text-left rounded-3xl p-5 bg-black/25 border border-purple-200/35">
+          <div class="flex items-center justify-between">
+            <svg class="w-14 h-14 sticker-svg group-hover:scale-110 transition" viewBox="0 0 64 64" fill="none">
+              <rect x="8" y="17" width="48" height="30" rx="11" fill="#6D4334" stroke="#FFFFFF" stroke-width="3.5"/>
+              <rect x="10" y="31" width="44" height="6.5" fill="#FFF9FE"/>
+              <path d="M16 23 Q24 19 32 23 Q40 27 48 23" stroke="#D99B66" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="25" cy="27" r="2.2" fill="#FFFFFF"/>
+              <circle cx="39" cy="27" r="2.2" fill="#FFFFFF"/>
+              <path d="M29 29 Q32 31.5 35 29" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-purple-200/20 text-purple-100 border border-purple-200/35">Abrir envoltorio</span>
+          </div>
+          <h3 class="mt-3 font-display text-lg font-bold text-white">Kinder Delice</h3>
+          <p class="text-xs text-purple-100/75 mt-0.5">Suavecito, dulce y perfecto para compartir micha y micha.</p>
+        </button>
+
+        <!-- Camarones sticker con borde blanco -->
+        <button data-snack="camarones" class="snack-btn hover-lift-card group text-left rounded-3xl p-5 bg-black/25 border border-rose-200/35">
+          <div class="flex items-center justify-between">
+            <svg class="w-14 h-14 sticker-svg group-hover:scale-110 transition" viewBox="0 0 64 64" fill="none">
+              <path d="M44 18 C34 10 18 14 14 28 C10 42 20 52 34 50 C42 49 46 43 44 37 C42 32 36 33 34 36 C32 39 26 39 25 34 C24 28 30 23 37 25 C41 26 46 23 44 18 Z" fill="#FB7185" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M44 18 L52 14 M45 21 L53 20" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="38" cy="20" r="2.3" fill="#23153C"/>
+              <circle cx="38.8" cy="19.2" r="0.9" fill="#FFFFFF"/>
+            </svg>
+            <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-rose-200/20 text-rose-100 border border-rose-200/35">Destapar platillo</span>
+          </div>
+          <h3 class="mt-3 font-display text-lg font-bold text-white">Camarones</h3>
+          <p class="text-xs text-purple-100/75 mt-0.5">Tu antojo estrella con una notita especial escondida.</p>
+        </button>
+      </div>
+
+      <div id="snackRevealBox" class="hidden mt-5 rounded-3xl bg-black/30 border accent-border p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-center sm:text-left">
+          <span id="snackRevealTitle" class="text-[11px] font-bold uppercase tracking-widest accent-soft"></span>
+          <p id="snackRevealPhrase" class="font-hand text-2xl sm:text-3xl text-white mt-1 leading-snug"></p>
+        </div>
+        <button id="btnAnotherSnackPhrase" class="kawaii-btn shrink-0 px-4 py-2 rounded-full text-xs">
+          Abrir otra frase
+        </button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         6. EL COFRE MÁGICO DIARIO (3 INTENTOS + 24H TIMER + CUPONES GUARDADOS)
+         ======================================================================= -->
+    <section class="kawaii-card rounded-[2rem] p-6 sm:p-8">
+      <div class="rounded-3xl bg-black/25 border accent-border p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-5 mb-6">
+        <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+          <!-- Cofre morado kawaii original con borde oscuro (#1e1233) y resplandor morado suave -->
+          <div class="relative shrink-0">
+            <div class="absolute inset-1 rounded-full bg-purple-500/35 blur-xl pointer-events-none"></div>
+            <svg id="chestSvg" class="w-24 h-24 relative z-10 cursor-pointer" viewBox="0 0 180 150" fill="none">
+              <rect x="26" y="42" width="6" height="6" rx="1" fill="#FEF08A"/>
+              <rect x="150" y="54" width="6" height="6" rx="1" fill="#F9A8D4"/>
+              <rect x="30" y="66" width="120" height="62" rx="14" fill="#A855F7" stroke="#1E1233" stroke-width="5.5"/>
+              <rect x="58" y="66" width="14" height="62" fill="#FEF08A" stroke="#1E1233" stroke-width="4"/>
+              <rect x="108" y="66" width="14" height="62" fill="#FEF08A" stroke="#1E1233" stroke-width="4"/>
+              <g id="chestLidGroup">
+                <path d="M26 68 C26 32, 154 32, 154 68 Z" fill="#D8B4FE" stroke="#1E1233" stroke-width="5.5"/>
+                <rect x="58" y="41" width="14" height="27" fill="#FEF08A" stroke="#1E1233" stroke-width="4"/>
+                <rect x="108" y="41" width="14" height="27" fill="#FEF08A" stroke="#1E1233" stroke-width="4"/>
+                <rect x="78" y="52" width="24" height="24" rx="7" fill="#F9A8D4" stroke="#1E1233" stroke-width="4"/>
+                <circle cx="90" cy="64" r="3.5" fill="#1E1233"/>
+              </g>
+            </svg>
+          </div>
+
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-widest accent-soft mb-1">Sorpresa diaria para ti</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">El Cofre del Día</h2>
+            <p class="text-xs sm:text-sm text-purple-100/75 mt-1 max-w-md">
+              Tienes hasta 3 intentos cada 24 horas para elegir tu combinación favorita de cumplido, frase y cupón.
+            </p>
+          </div>
+        </div>
+
+        <!-- Botones del flujo diario + Temporizador 24h -->
+        <div class="flex flex-col items-center md:items-end gap-2 shrink-0">
+          <button id="btnChestPrimary" class="kawaii-btn px-6 py-3 rounded-full font-display text-sm sm:text-base">
+            Abrir cofre mágico
+          </button>
+          <button id="btnChestRetry" class="hidden px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-xs font-bold text-purple-100 transition">
+            Abrir otro (2/3 intentos)
+          </button>
+          <div id="chestTimerBox" class="hidden text-xs font-bold text-amber-200 bg-amber-300/10 border border-amber-200/35 px-3.5 py-1.5 rounded-full">
+            Siguiente cofre en: <span id="chestCountdown" class="tabular-nums text-white">24:00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mensaje inicial antes de abrir el cofre -->
+      <div id="chestClosedHint" class="rounded-3xl bg-black/20 border border-dashed accent-border p-8 text-center">
+        <p class="font-display text-lg text-purple-100">Tu cofre mágico de hoy está esperando a ser abierto</p>
+        <p class="text-xs text-purple-200/70 mt-1">Toca el botón de arriba o el cofre para descubrir tus sorpresas.</p>
+      </div>
+
+      <!-- 3 Tarjetas inferiores del cofre (CON ANIMACIÓN HOVER) -->
+      <div id="chestCardsGrid" class="hidden grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Cumplido del día (corazón kawaii bonito con borde blanco) -->
+        <div class="hover-lift-card rounded-3xl bg-purple-300/10 border border-purple-300/35 p-5 flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-300/20 text-purple-100 text-xs font-bold mb-3">
+              <svg class="w-4 h-4 sticker-svg" viewBox="0 0 24 24" fill="none">
+                <path d="M12 20.5C11.5 20.1 3 14.2 3 8.5C3 5.5 5.4 3.5 8 3.5C9.8 3.5 11.2 4.5 12 5.8C12.8 4.5 14.2 3.5 16 3.5C18.6 3.5 21 5.5 21 8.5C21 14.2 12.5 20.1 12 20.5Z" fill="#F9A8D4" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+              Cumplido del día
+            </div>
+            <p id="chestCompliment" class="text-sm sm:text-base text-white font-semibold leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Frase romántica -->
+        <div class="hover-lift-card rounded-3xl bg-amber-200/10 border border-amber-200/35 p-5 flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-200/20 text-amber-100 text-xs font-bold mb-3">
+              <svg class="w-4 h-4 sticker-svg" viewBox="0 0 24 24" fill="none">
+                <path d="M9 18V5l12-2v13" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="6" cy="18" r="3" fill="#FEF08A" stroke="#FFFFFF" stroke-width="1.8"/>
+                <circle cx="18" cy="16" r="3" fill="#FEF08A" stroke="#FFFFFF" stroke-width="1.8"/>
+              </svg>
+              Frase romántica
+            </div>
+            <p id="chestQuote" class="font-hand text-2xl text-amber-50 leading-snug"></p>
+          </div>
+        </div>
+
+        <!-- Cupón canjeable -->
+        <div class="hover-lift-card coupon-ticket p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-pink-200">
+                <svg class="w-4 h-4 sticker-svg" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2">
+                  <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7z" fill="#F9A8D4"/>
+                </svg>
+                Cupón canjeable
+              </span>
+              <span id="couponSavedBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-300/25 text-emerald-100 border border-emerald-300/40">
+                Guardado
+              </span>
+            </div>
+            <p id="chestCoupon" class="text-sm sm:text-base font-bold text-white leading-snug"></p>
+          </div>
+
+          <button id="btnSaveCoupon" class="mt-4 w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-xs font-bold text-white transition active:scale-95">
+            Canjear / Guardar cupón
+          </button>
+        </div>
+      </div>
+
+      <!-- LISTA PERSISTENTE DE CUPONES GUARDADOS -->
+      <div class="mt-7 pt-6 border-t accent-border">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-display text-lg font-bold text-white">Mis Cupones Guardados</h3>
+          <span id="savedCouponsCount" class="text-xs font-bold accent-soft">0 guardados</span>
+        </div>
+        <div id="savedCouponsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         CARTAS "ÁBRELA CUANDO..."
+         ======================================================================= -->
+    <section class="kawaii-card rounded-[2rem] p-6 sm:p-8">
+      <div class="text-center mb-6">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Ábrela cuando…</h2>
+        <p class="text-xs sm:text-sm text-purple-100/75 mt-1">Cartitas guardadas para cuando las necesites.</p>
+      </div>
+      <div id="cartasGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- =======================================================================
+         8. EL JARDÍN DE LILAS (6 FLIP CARDS)
+         ======================================================================= -->
+    <section class="space-y-5">
+      <div class="text-center">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white inline-flex items-center gap-2.5">
+          <svg class="w-8 h-8 sticker-svg" viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="10" r="5" fill="#D8B4FE" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="26" cy="16" r="5" fill="#F9A8D4" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="23" cy="25" r="5" fill="#D8B4FE" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="13" cy="25" r="5" fill="#F9A8D4" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="10" cy="16" r="5" fill="#E9D5FF" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="18" cy="18" r="4.2" fill="#FEF08A" stroke="#FFFFFF" stroke-width="2"/>
+          </svg>
+          El Jardín de Lilas
+        </h2>
+        <p class="text-xs sm:text-sm text-purple-100/75 mt-1">
+          Toca cualquier fotito para voltearla, leer qué pasó ese día y rotar entre sus 3 frases especiales.
+        </p>
+      </div>
+
+      <div id="memoriesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- =======================================================================
+         8B. TABLERO DE NOTITAS CON TACHUELA
+         ======================================================================= -->
+    <section class="kawaii-card rounded-[2rem] p-6 sm:p-8">
+      <div class="text-center mb-7">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Notitas para ti</h2>
+        <p class="text-xs sm:text-sm text-purple-100/75 mt-1">
+          Pequeños recordatorios con cariño. Toca cualquier notita para que rebote.
+        </p>
+      </div>
+
+      <div id="stickyNotesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 py-2"></div>
+
+      <div class="mt-8 text-center">
+        <button id="btnRefreshNotes" class="kawaii-btn px-7 py-3 rounded-full font-display text-sm sm:text-base inline-flex items-center gap-2">
+          Ver otras notitas
+        </button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         FRASCO DE RAZONES
+         ======================================================================= -->
+    <section class="kawaii-card rounded-[2rem] p-6 sm:p-8 text-center">
+      <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Frasco de razones</h2>
+      <p class="text-xs sm:text-sm text-purple-100/75 mt-1">Toca el frasco y saca una razón por la que te quiero.</p>
+
+      <button id="btnFrasco" class="mt-4 inline-block" aria-label="Sacar una razón">
+        <svg id="frascoSvg" class="w-36 h-40 sticker-svg" viewBox="0 0 120 140" fill="none">
+          <rect x="34" y="8" width="52" height="18" rx="6" fill="#C4B5FD" stroke="#FFFFFF" stroke-width="3"/>
+          <path d="M36 26 L84 26 C84 36 104 38 104 56 L104 114 C104 126 96 132 84 132 L36 132 C24 132 16 126 16 114 L16 56 C16 38 36 36 36 26 Z" fill="#93C5FD" fill-opacity="0.18" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+          <g stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round">
+            <path d="M42 122C35 117 29 112 29 105C29 98 38 96 42 102C46 96 55 98 55 105C55 112 49 117 42 122Z" fill="#F9A8D4"/>
+            <path d="M76 124C69 119 63 114 63 107C63 100 72 98 76 104C80 98 89 100 89 107C89 114 83 119 76 124Z" fill="#D8B4FE"/>
+            <path d="M60 102C53 97 47 92 47 85C47 78 56 76 60 82C64 76 73 78 73 85C73 92 67 97 60 102Z" fill="#FEF08A"/>
+            <path d="M38 86C33 82 29 79 29 74C29 69 35 68 38 72C41 68 47 69 47 74C47 79 43 82 38 86Z" fill="#D8B4FE"/>
+            <path d="M84 84C79 80 75 77 75 72C75 67 81 66 84 70C87 66 93 67 93 72C93 77 89 80 84 84Z" fill="#F9A8D4"/>
+          </g>
+          <path d="M28 62 L28 96" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+        </svg>
+      </button>
+
+      <p id="razonTexto" class="font-hand text-2xl sm:text-3xl text-white leading-snug max-w-xl mx-auto mt-3 min-h-[4rem]">Hay muchas guardadas aquí adentro…</p>
+      <p id="razonContador" class="text-xs font-bold accent-soft mt-1"></p>
+    </section>
+  </main>
+
+  <!-- Ventana para cartas y festejos -->
+  <div id="modalSorpresa" class="hidden fixed inset-0 flex items-center justify-center p-4">
+    <canvas id="fiestaCanvas"></canvas>
+    <div id="modalCarta" role="dialog" aria-modal="true" aria-labelledby="modalTitulo" class="w-full max-w-md rounded-[2rem] border accent-border p-6 sm:p-8 text-center shadow-2xl">
+      <p id="modalEtiqueta" class="text-[11px] font-bold uppercase tracking-widest accent-soft"></p>
+      <h3 id="modalTitulo" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1"></h3>
+      <p id="modalTexto" class="font-hand text-2xl text-purple-50 leading-snug mt-4 whitespace-pre-line"></p>
+      <button id="btnCerrarModal" class="kawaii-btn mt-6 px-7 py-2.5 rounded-full font-display text-sm">Guardar en mi corazón ♥</button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       9. REPRODUCTOR NOCTURNO COMPLETO (SIEMPRE VISIBLE COMO HIJO DIRECTO DE BODY)
+       ========================================================================= -->
+  <div id="playerPanel" class="hidden fixed bottom-[78px] left-1/2 -translate-x-1/2 w-[min(920px,calc(100vw-24px))] z-[1499] player-glass rounded-3xl p-4 sm:p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3 mb-3.5">
+      <div class="flex items-center gap-1.5">
+        <button data-tab="playlist" class="player-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pink-300/25 text-pink-200 border border-pink-300/50 transition">
+          Playlist
+        </button>
+        <button data-tab="video" class="player-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-purple-100 border border-white/10 hover:bg-white/10 transition">
+          Video / Buscar
+        </button>
+        <button data-tab="lyrics" class="player-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-purple-100 border border-white/10 hover:bg-white/10 transition">
+          Letra
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a id="ytWatchCurrent" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-purple-200 hover:text-pink-200 underline">
+          Abrir en YouTube
+        </a>
+        <button id="btnClosePanel" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center">
+          ×
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB PLAYLIST -->
+    <div id="tabPlaylist" class="space-y-3">
+      <div class="flex flex-wrap gap-1.5">
+        <button data-cat="Todas" class="cat-btn px-3 py-1 rounded-full text-xs font-bold bg-pink-300/25 text-pink-100 border border-pink-300/50">Todas</button>
+        <button data-cat="Clásicas" class="cat-btn px-3 py-1 rounded-full text-xs font-bold bg-white/5 text-purple-100 border border-white/15">Clásicas</button>
+        <button data-cat="Románticas" class="cat-btn px-3 py-1 rounded-full text-xs font-bold bg-white/5 text-purple-100 border border-white/15">Románticas</button>
+        <button data-cat="Cumbias" class="cat-btn px-3 py-1 rounded-full text-xs font-bold bg-white/5 text-purple-100 border border-white/15">Cumbias</button>
+        <button data-cat="Indie/Pop/Geek" class="cat-btn px-3 py-1 rounded-full text-xs font-bold bg-white/5 text-purple-100 border border-white/15">Indie/Pop/Geek</button>
+      </div>
+      <div id="artistChips" class="flex flex-wrap gap-1.5"></div>
+      <div id="playlistItems" class="max-h-52 overflow-y-auto space-y-1.5 pr-1"></div>
+    </div>
+
+    <!-- TAB VIDEO / BUSCAR -->
+    <div id="tabVideo" class="hidden space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+        <div class="md:col-span-7">
+          <div class="aspect-video w-full [&>iframe]:w-full [&>iframe]:h-full rounded-2xl overflow-hidden bg-black border border-white/20">
+            <div id="ytPlayer"></div>
+          </div>
+          <p class="text-[11px] text-purple-200/70 mt-1.5">
+            <span id="ytAviso">Si un video no permite verse aquí, ábrelo en YouTube con el enlace de abajo.</span><br><a href="https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fwww.youtube.com" target="_blank" rel="noopener" class="underline font-bold text-pink-200">Iniciar sesión en YouTube</a>
+          </p>
+        </div>
+
+        <div class="md:col-span-5 space-y-2.5">
+          <label for="musicSearchInput" class="block text-xs font-bold text-purple-100">Buscar canción o pegar enlace de YouTube</label>
+          <div class="flex gap-2">
+            <input id="musicSearchInput" type="text" placeholder="Ej. Querida o link de YouTube..." class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-xs text-white placeholder-purple-200/50 focus:outline-none focus:border-pink-300" />
+            <button id="btnSearchAction" class="kawaii-btn px-3.5 py-2 rounded-xl text-xs shrink-0">Ir</button>
+          </div>
+          <button id="btnOpenYtSearch" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-purple-100 transition">
+            Buscar directamente en YouTube
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB LETRA -->
+    <div id="tabLyrics" class="hidden space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <h4 id="lyricsHeader" class="text-xs sm:text-sm font-bold text-pink-200">Letra</h4>
+        <button id="btnReloadLyrics" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white transition">
+          Recargar letra
+        </button>
+      </div>
+      <pre id="lyricsContent" class="max-h-56 overflow-y-auto whitespace-pre-wrap font-sans text-xs sm:text-sm text-purple-50/90 leading-relaxed bg-black/30 rounded-2xl p-4 border border-white/10"></pre>
+    </div>
+  </div>
+
+  <!-- Barra inferior flotante fija con iconos retro pixel-art -->
+  <div id="floatingPlayerBar" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[min(880px,calc(100vw-24px))] z-[1500]">
+    <div class="player-glass rounded-3xl px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 text-[11px] font-bold text-purple-200 tabular-nums" style="order:-2;flex:0 0 100%">
+        <span id="playerTime">0:00</span>
+        <input id="seekSlider" type="range" min="0" max="1000" value="0" class="volume-slider flex-1 min-w-0" aria-label="Adelantar o retroceder" />
+        <span id="playerDur">0:00</span>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Play / Pause Pixel Rosa Pastel -->
+        <button id="btnPlayPause" class="player-icon-btn" aria-label="Reproducir o pausar">
+          <svg id="iconPlay" class="w-5 h-5" viewBox="0 0 16 16" fill="#F9A8D4" shape-rendering="crispEdges">
+            <rect x="4" y="2" width="2" height="12"/>
+            <rect x="6" y="3" width="2" height="10"/>
+            <rect x="8" y="4" width="2" height="8"/>
+            <rect x="10" y="5" width="2" height="6"/>
+            <rect x="12" y="7" width="2" height="2"/>
+          </svg>
+          <svg id="iconPause" class="w-5 h-5 hidden" viewBox="0 0 16 16" fill="#F9A8D4" shape-rendering="crispEdges">
+            <rect x="3" y="3" width="3" height="10"/>
+            <rect x="10" y="3" width="3" height="10"/>
+          </svg>
+        </button>
+
+        <!-- Anterior Pixel Blanco -->
+        <button id="btnPrevSong" class="player-icon-btn" aria-label="Anterior">
+          <svg class="w-5 h-5" viewBox="0 0 16 16" fill="#FFFFFF" shape-rendering="crispEdges">
+            <rect x="3" y="3" width="2" height="10"/>
+            <rect x="6" y="7" width="2" height="2"/>
+            <rect x="8" y="5" width="2" height="6"/>
+            <rect x="10" y="4" width="2" height="8"/>
+            <rect x="12" y="3" width="2" height="10"/>
+          </svg>
+        </button>
+
+        <!-- Siguiente Pixel Blanco -->
+        <button id="btnNextSong" class="player-icon-btn" aria-label="Siguiente">
+          <svg class="w-5 h-5" viewBox="0 0 16 16" fill="#FFFFFF" shape-rendering="crispEdges">
+            <rect x="2" y="3" width="2" height="10"/>
+            <rect x="4" y="4" width="2" height="8"/>
+            <rect x="6" y="5" width="2" height="6"/>
+            <rect x="8" y="7" width="2" height="2"/>
+            <rect x="11" y="3" width="2" height="10"/>
+          </svg>
+        </button>
+
+        <!-- Aleatoria Pixel Blanco -->
+        <button id="btnShuffle" class="player-icon-btn" aria-label="Aleatoria">
+          <svg class="w-5 h-5" viewBox="0 0 16 16" fill="#FFFFFF" shape-rendering="crispEdges">
+            <rect x="2" y="11" width="2" height="2"/>
+            <rect x="4" y="9" width="2" height="2"/>
+            <rect x="6" y="7" width="2" height="2"/>
+            <rect x="8" y="5" width="2" height="2"/>
+            <rect x="10" y="3" width="4" height="2"/>
+            <rect x="12" y="5" width="2" height="2"/>
+            <rect x="2" y="3" width="2" height="2"/>
+            <rect x="4" y="5" width="2" height="2"/>
+            <rect x="8" y="9" width="2" height="2"/>
+            <rect x="10" y="11" width="4" height="2"/>
+            <rect x="12" y="9" width="2" height="2"/>
+          </svg>
+        </button>
+
+        <!-- Volumen Pixel Lila + Slider Rosa -->
+        <div class="flex items-center gap-2 pl-1">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 16 16" fill="#C4B5FD" shape-rendering="crispEdges">
+            <rect x="2" y="6" width="3" height="4"/>
+            <rect x="5" y="5" width="2" height="6"/>
+            <rect x="7" y="4" width="2" height="8"/>
+            <rect x="9" y="3" width="2" height="10"/>
+            <rect x="12" y="6" width="2" height="4"/>
+          </svg>
+          <input id="volumeSlider" type="range" min="0" max="100" value="80" class="volume-slider w-12 sm:w-16" aria-label="Volumen" />
+        </div>
+
+              </div>
+
+      <div class="song-wrap min-w-0 flex-1 text-center px-2">
+        <p id="songLabel" class="text-xs sm:text-sm font-bold text-white truncate">Cargando...</p>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Playlist Pixel -->
+        <button id="btnOpenPlaylist" class="player-icon-btn" title="Playlist">
+          <svg class="w-5 h-5" viewBox="0 0 16 16" fill="#FFFFFF" shape-rendering="crispEdges">
+            <rect x="2" y="3" width="12" height="2"/>
+            <rect x="3" y="7" width="10" height="2"/>
+            <rect x="4" y="11" width="7" height="2"/>
+          </svg>
+        </button>
+        <!-- Video / YouTube Pixel -->
+        <button id="btnOpenVideo" class="player-icon-btn" title="Video / Buscar">
+          <svg class="w-5 h-5" viewBox="0 0 16 16" fill="#FFFFFF" shape-rendering="crispEdges">
+            <rect x="2" y="3" width="12" height="2"/>
+            <rect x="2" y="11" width="12" height="2"/>
+            <rect x="1" y="5" width="2" height="6"/>
+            <rect x="13" y="5" width="2" height="6"/>
+            <rect x="6" y="6" width="2" height="4"/>
+            <rect x="8" y="7" width="2" height="2"/>
+          </svg>
+        </button>
+        <!-- Letra Pixel -->
+        <button id="btnOpenLyrics" class="player-icon-btn" title="Letra">
+          <svg class="w-5 h-5" viewBox="0 0 16 16" fill="#FFFFFF" shape-rendering="crispEdges">
+            <rect x="6" y="3" width="7" height="2"/>
+            <rect x="6" y="5" width="2" height="6"/>
+            <rect x="11" y="5" width="2" height="5"/>
+            <rect x="3" y="10" width="4" height="3"/>
+            <rect x="9" y="9" width="4" height="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT — CONFIGURACIÓN FÁCIL Y LÓGICA COMPLETA
+       ========================================================================= -->
+  <script>
+    /* =========================================================================
+       CONFIGURACIÓN FÁCIL — EDITA AQUÍ TUS FOTOS, FRASES, NOTITAS Y CANCIONES
+       ========================================================================= */
+    const CONFIG = {
+      FECHA_INICIO: '2026-06-10T00:00:00',
+
+      MENSAJES_BUENAS_NOCHES: [
+	'Dulces sueños, mi amor. Estoy pensando en ti antes de dormir; nos vemos mañana ^^.',
+        'Descansa mucho, mi amor. Ojalá sueñes muy bonito hoy.',
+        'Ya es hora de cerrar los ojitos. Pelusita y yo te cuidamos desde aquí.',
+        'Gracias por hacer mis días tan felices desde el 10 de junio. Duerme tranquilo, bonito y a gusto.',
+        'I just want to be the one you love... descansa bonito, ten dulces sueños, te quiero muchísimo.',
+        'Que tengas la noche más linda del mundo, te mando mil besitos, mil abrazos y muchoooooo amor <3.'
+      ],
+
+      PELUSITA_CARICIA: [
+        '¡Mmm qué rico! Cerré mis ojitos de pura felicidad.',
+        '¡Guau! Dice mi dueña que eres lo más bonito de su vida.',
+        'Me gusta cuando me acaricias mientras suena la música que te gusta tanto.',
+        '¡Colita feliz activada! ¿Jugamos Roblox al rato?',
+        'Esto se sintió más suavecito que mi camita.'
+      ],
+      PELUSITA_PREMIO: [
+        '¡Huesito rico! Gracias, humano favorito.',
+        '¡Ñam ñam! Tú quédate el Carlos V y los camarones.',
+        '¡Saltito feliz! Me dieron ganas de bailar una cumbia de Bronco.'
+      ],
+      PELUSITA_MIMAR: [
+        '¡Abrazote esponjoso para ti! Te lo mereces hoy y siempre.',
+        'Me acurruco contigo a escuchar Los Socios del Ritmo.',
+        'Eres mi humano favorito en todo el universo.'
+      ],
+
+      ANTOJOS: {
+        carlosv: {
+          titulo: 'Envoltorio secreto de Carlos V',
+          frases: [
+            'Eres más dulce que el chocolate ^^.',
+            'Envoltorio premiado: te ganaste 5 abrazos enormes la próxima vez que nos veamos.',
+            'Si fueras un chocolate, te guardaría siempre para mi momento favorito del día.',
+            'Contigo cualquier día normal se vuelve tan rico como un chocolatito.',
+            'Gracias por endulzarme la vida desde el 10 de junio.',
+            'Me gustas muchísimo más que el chocolate y lo disfruto mucho <3.'
+          ]
+        },
+        kinder: {
+          titulo: 'Envoltorio secreto de Kinder Delice',
+          frases: [
+            'Tan suavecito y bonito como estar contigo sin hacer nada.',
+            'Un Kinder Delice sabe el doble de rico si lo compartimos a besos.',
+            'Eres mi antojito favorito de todos los días.',
+            'Cada momento contigo tiene esa suavidad que me da paz.',
+            'Te mereces todos los Kinder Delice del mundo y mil besitos extra.'
+          ]
+        },
+        camarones: {
+          titulo: 'Mensajito especial de Camarones',
+          frases: [
+            'Verte feliz comiendo camarones es de mis cosas favoritas en el mundo.',
+            'Aviso importante: tu sonrisa cuando hay camarones vale mil millones.',
+            'Si hay camarones, tu felicidad y emoción al verlos y comerlos me llenan de alegría :3.',
+            'Ojalá pronto nos toque una buena comida rica juntos.',
+            'Come rico siempre, porfis; me hace muy feliz saber que estás bien y a gusto ^^.'
+          ]
+        }
+      },
+
+      COFRE_CUMPLIDOS: [
+        'Tienes una forma de ser que hace que cualquier día normal se vuelva mi favorito.',
+        'Me encanta tu risa, sobre todo cuando estás jugando o contando algo que te emociona.',
+        'Eres la persona con la que más a gusto me siento en todo el mundo.',
+        'Me gusta absolutamente todo de ti, hasta cuando te da sueño a mitad del día.',
+        'Tienes unos ojitos de lo más tiernos y de lo más bonitos que me derriten el corazón :3.',
+        'Me encanta lo lindo que me tratas y lo bien que me haces sentir.',
+        'Tu voz me tranquiliza muchísimo cuando he tenido un día pesado.',
+        'Tienes un corazón enorme y eso es de las cosas que más admiro de ti.'
+      ],
+
+      COFRE_FRASES_ROMANTICAS: [
+        'Desde el 10 de junio entendí que mi lugar favorito no es un sitio, eres tú.',
+        '“I’ve lost all ambition for worldly acclaim, I just want to be the one you love.”',
+        '“Si pudiera empezar a ser la mitad de lo que crees de mí, podría hacer cualquier cosa, incluso aprender a amar como tú.”',
+        '“El amar y el querer no es igual... pero contigo aprendí a hacer los dos al máximo.”',
+        '“Buenos días, amor...” — cada mañana es más bonita sabiendo que estás en mi vida.',
+        'No necesito más que tu compañía para poder ser feliz.',
+        'Si me dieran a elegir otra vez, te volvería a elegir a ti mil veces más.',
+        '“I would never fall in love again until I found you.”'
+      ],
+
+      COFRE_CUPONES: [
+        'Vale por 5 abrazos largos sin soltarte.',
+        'Vale por bailar juntos.',
+        'Vale por cualquier cosa que me pidas uvu.',
+        'Vale por sentarme sobre ti y llenarte de amorcito.',
+        'Vale por un Kinder Delice o Carlos V.',
+        'Vale por 10 besitos en la carita.',
+        'Vale por elegir nuestro próximo juego en Roblox.',
+        'Vale por un masajito en los hombros o en las manos.',
+        'Vale por 10 besos en los labios.'
+      ],
+
+      RECUERDOS: [
+        {
+          id: 1,
+          titulo: 'Nuestro inicio',
+          fecha: '10 de junio',
+          imagen: '', // Ej: 'img/foto1.jpg'
+          contexto: 'Ese día empezó nuestra historia de amor, no olvidaré lo tierno y nervioso que te veías confesando tu amor por mí ^^. Aunque me haya tomado por sorpresa cuando estaba a punto de irme, me alegra que lo hayamos podido hablar con calma y tomar la decisión de estar juntos :3. No me arrepiento de nada y fue la mejor decisión que he tomado en mi vida <3.',
+          frases: [
+            'Qué suerte tuve el 10 de junio de empezar esta historia contigo.',
+            'Desde este día todo empezó a sentirse mucho más bonito.',
+            'Si pudiera volver a vivir este momento, lo repetiría sin dudarlo.'
+          ]
+        },
+        {
+          id: 2,
+          titulo: 'Backrooms',
+          fecha: '10 de junio',
+          imagen: '', // Ej: 'img/foto2.jpg'
+          contexto: 'Fue bastante curioso cómo el día que empezamos a salir vimos la de los Backrooms, que dio cosita, pero más que eso, cómo empezamos a crear fotos a partir de ello. Como yo atravesando tu cuarto yendo por ti, Pelusita 333 y así. Fue chistoso.',
+          frases: [
+            'Me encanta cómo me haces reír hasta que me duele la panza.',
+            'Tu risa es la melodía más hermosa que he escuchado en mi vida.',
+            'Contigo hasta los momentos más inesperados se vuelven memorables.'
+          ]
+        },
+        {
+          id: 3,
+          titulo: 'Flores amarillas',
+          fecha: 'Un día inolvidable - 21 de septiembre',
+          imagen: '', // Ej: 'img/foto3.jpg'
+          contexto: 'Era la primera vez que me regalaban flores, sobre todo en este día tan especial, y aunque estaba medio tontito que no sabían si eran para mí, fue un detalle muy bonito y hermoso que me consideraras de tal forma. Compartir mi vida contigo, seguir juntos siempre de los siempres y tenernos un cariño profundo uno por el otro es todo lo que necesito.',
+          frases: [
+            'Cualquier comida sabe el doble de rica si la comparto contigo.',
+            'Me hace súper feliz verte disfrutar lo que te gusta.',
+            'Nuestro plan perfecto: comida rica y tu compañía.'
+          ]
+        },
+        {
+          id: 4,
+          titulo: 'Modo cozy',
+          fecha: 'Día tranquilo',
+          imagen: '', // Ej: 'img/foto4.jpg'
+          contexto: 'Ese momento disfrutando de la compañía uno del otro, tomándonos foticos, dándonos mucho amorcito y siendo felices los dos :3.',
+          frases: [
+            'Contigo hasta el silencio se siente bonito y lleno de paz.',
+            'Mi plan favorito siempre será descansar a tu lado.',
+            'Eres mi refugio favorito cuando el día se pone pesado.'
+          ]
+        },
+        {
+          id: 5,
+          titulo: 'Partida',
+          fecha: 'Primeros recuerdos - 13 de junio',
+          imagen: '', // Ej: 'img/foto5.jpg'
+          contexto: 'A 3 días de juntarnos, jugamos The Butchery con mini chafas, fue una experiencia aterradora pero agradable; estaban bien feos los monstruos t-t.',
+          frases: [
+            'Eres mi dúo favorito en los juegos y en la vida real.',
+            'Me encanta pasar horas jugando contigo.',
+            'Ganemos o perdamos, jugar contigo siempre es lo mejor.'
+          ]
+        },
+        {
+          id: 6,
+          titulo: 'Mi foto favorita',
+          fecha: 'Siempre contigo',
+          imagen: '', // Ej: 'img/foto6.jpg'
+          contexto: 'Esta foto me encanta, siempre que la veo encuentro que eres sumamente bello y tierno, puedo sentir tu amor por mí a través de ella, y cada que la veo me enamoro de ti. Claro que todas las demás fotos contigo son igual de preciosas, pero esta tiene su chispa ^^.',
+          frases: [
+            'Cada vez que veo esta foto me vuelvo a enamorar de ti.',
+            'Me encantas hoy, mañana y en todas las fotos que nos faltan.',
+            'Gracias por dejarme coleccionar recuerdos tan lindos contigo.'
+          ]
+        }
+      ],
+
+      NOTITAS: [
+        'Recuerda que te quiero muchísimo.',
+        'Come comida rica hoy, porfis.',
+        'No olvides tomar agüita.',
+        'Duerme rico y descansa tus ojitos.',
+        'Me haces muy feliz desde el 10 de junio ^^.',
+        'Te mando 5 abrazos virtuales bien apretados.',
+        'Eres mi persona favorita en todo el mundo.',
+        'Ojalá hoy te pase algo súper bonito.',
+        'No olvides lo mucho que vales y lo lindo que eres.',
+        'Si tienes antojitos, consiéntete.',
+        'Estoy muy orgullosa de ti, siempre.',
+        'Pon tu música favorita y relájate un rato.',
+        'Gracias por existir y por decidir estar conmigo.',
+        'Te debo un Kinder Delice, lo compartimos a besos :3.',
+        'Pelusita y yo te mandamos muchos besitos.',
+        'No te desveles tanto hoy, descansa bonito <3.'
+      ],
+
+      /* ---------- AÑO NUEVO (cambia el texto por el tuyo) ---------- */
+      FECHA_ANIO_NUEVO: '2027-01-01T00:00:00',
+      MENSAJE_ANIO_NUEVO: 'Feliz Año Nuevo, mi amor.\n\nGracias por cada risa, cada plática y cada momento desde el 10 de junio. En este 2027 quiero seguir juntando recuerdos contigo, compartir muchas más experiencias y estar cerquita en los días buenos y en los que no tanto.\n\nTe quiero muchísimo mi amor. Eres una persona sumamente maravillosa e increíble. Eres el mejor novio de todo el mundo <33. Vales mucho más de lo que crees, eres 100% oro y me haces muy feliz ^^. Quiero estar contigo por el resto de mi vida. Te amo <3.',
+
+      /* ---------- MENSAJES DE CADA DÍA 10 (se van turnando) ---------- */
+      MENSAJES_MES: [
+        'Otro mes a tu lado y todavía me emociona igual verte. Gracias por quedarte, por hacerme reír y por quererme tan profunda y bonitamente <3.',
+        'Un mes más de pláticas largas, momentos juntos y abrazos que me faltan. Vamos por el que sigue ^w^.',
+        'Si me preguntan qué es lo mejor que me ha pasado últimamente, la respuesta sigue siendo tú ^^.',
+        'Feliz aniversario. Me encanta celebrarlo cada mes contigo; aunque sean detalles pequeños, siguen y seguirán llenando mi corazón de alegría y amor por ti <3.'
+      ],
+
+      /* ---------- CARTAS "ÁBRELA CUANDO..." ---------- */
+      CARTAS: [
+        { id: 'extranes', titulo: 'me extrañes', color: '#F9A8D4', texto: 'Yo también te estoy extrañando, seguro.\n\nPon una de tus canciones favoritas (de preferencia de amor), cierra los ojitos e imagina que te estoy abrazando muy fuerte. Y luego mándame un mensajito, que me va a encantar.' },
+        { id: 'dormir', titulo: 'no puedas dormir', color: '#C4B5FD', texto: 'Respira despacito. No tienes que resolver nada esta noche.\n\nAcomoda tu almohada, piensa en algo bonito que hayamos vivido y deja que Pelusita y yo te cuidemos desde aquí. Descansa, mi amor.' },
+        { id: 'maldia', titulo: 'tengas un mal día', color: '#93C5FD', texto: 'Lo siento mucho. Un mal día no cambia todo lo bueno que eres.\n\nToma agüita, come algo rico y, si quieres contarme, aquí estoy para escucharte sin prisa y sin presiones :3.' },
+        { id: 'sonreir', titulo: 'quieras sonreír', color: '#FEF08A', texto: 'Aviso oficial: hay alguien en este mundo que piensa en ti y sonríe solito.\n\nSí, soy yo. Te debo un beso en la frente y en tus labios, así que ve apartando el tuyo ^^.' }
+      ],
+
+      /* ---------- FRASCO DE RAZONES (pon las tuyas) ---------- */
+      RAZONES: [
+        'Porque me haces reír aunque no quiera.',
+        'Porque tu voz me tranquiliza.',
+        'Porque contigo puedo ser yo, sin fingir nada.',
+        'Porque tienes unos ojitos preciosos.',
+        'Porque me tratas con mucho cariño.',
+        'Porque tienes un corazón enorme.',
+        'Porque hasta el silencio contigo se siente bonito.',
+        'Porque me escuchas de verdad.',
+        'Porque te emocionas contando lo que te gusta.',
+        'Porque me gusta jugar contigo, ganemos o perdamos.',
+        'Porque siempre estás ahí para mí cuando lo necesito ^^.',
+        'Porque haces especiales los días normales.',
+        'Porque me das paz.',
+        'Porque me dan ganas de contarte todo primero a ti.',
+        'Porque tu sonrisa me cambia el humor, me llena de alegría y amor.',
+        'Porque eres tú, y con eso me basta.'
+      ],
+
+      ARTISTAS_FAVS: [
+        'José José', 'Juan Gabriel', 'Shakira', 'Melanie Martinez',
+        'Bronco', 'Socios del Ritmo', 'Kiss', 'Steven Universe',
+        'The Ink Spots', 'FNF', 'Ado', 'Hatsune Miku'
+      ],
+
+      PLAYLIST: [
+        { title: 'Buenos Días, Amor', artist: 'José José', youtubeId: 'aMJ11RLOoFU', category: 'Clásicas', fallbackLyrics: 'Buenos días, amor, qué bonito es despertar sabiendo que estás aquí.' },
+        { title: 'El Amar y el Querer', artist: 'José José', youtubeId: 'RzJ3QjBsqM0', category: 'Clásicas', fallbackLyrics: 'Casi todos sabemos querer, pero pocos sabemos amar.\nEs que amar y querer no es igual...' },
+        { title: 'Buenos Días Señor Sol', artist: 'Juan Gabriel', youtubeId: 'LKZ2omTPgBQ', category: 'Clásicas', fallbackLyrics: 'Buenos días a la vida, buenos días Señor Sol.\nBuenos días alegría, buenos días al amor.' },
+        { title: 'Querida', artist: 'Juan Gabriel', youtubeId: 'N_gD9-Oa0fg', category: 'Clásicas', fallbackLyrics: 'Querida, cada momento de mi vida yo pienso en ti más cada día...' },
+        { title: 'Until I Found You', artist: 'Stephen Sanchez', youtubeId: 'GxldQ9eX2wo', category: 'Románticas', fallbackLyrics: 'Georgia, wrap me up in all your...\nI would never fall in love again until I found her.' },
+        { title: 'I Was Made For Lovin\' You', artist: 'Kiss', youtubeId: 'ZhIsAZO5gl0', category: 'Clásicas', fallbackLyrics: 'Tonight I wanna give it all to you...\nI was made for lovin\' you baby, you were made for lovin\' me.' },
+        { title: 'Play Date', artist: 'Melanie Martinez', youtubeId: 'Nxs_mpWt2BA', category: 'Indie/Pop/Geek', fallbackLyrics: 'You call me on the telephone, you feel so far away...' },
+        { title: 'Put Your Head on My Shoulder', artist: 'Paul Anka', youtubeId: 'kvazBqAl558', category: 'Románticas', fallbackLyrics: 'Put your head on my shoulder, hold me in your arms, baby...' },
+        { title: 'Amar Como Tú', artist: 'Steven Universe', youtubeId: '9CfY1xxbgSc', category: 'Indie/Pop/Geek', fallbackLyrics: 'Si pudiera empezar a ser la mitad de lo que crees de mí,\npodría hacer cualquier cosa, incluso aprender a amar como tú.' },
+        { title: "I Don't Want to Set the World on Fire", artist: 'The Ink Spots', youtubeId: '6l6vqPUM_FE', category: 'Románticas', fallbackLyrics: "I've lost all ambition for worldly acclaim,\nI just want to be the one you love." },
+        { title: 'Que No Quede Huella', artist: 'Bronco', youtubeId: '3LSpFmja7Qk', category: 'Cumbias', fallbackLyrics: 'Que no quede huella que no, que no, que no quede huella...' },
+        { title: 'Llorar', artist: 'Los Socios del Ritmo', youtubeId: 'U_q7vDiz9_s', category: 'Cumbias', fallbackLyrics: 'Llorar y llorar, cumbia sabrosa para bailar juntos.' },
+        { title: 'Antología', artist: 'Shakira', youtubeId: 'pRpeEdMmmQ0', category: 'Románticas', fallbackLyrics: 'Para amarte necesito una razón, y es difícil creer que no exista una más que este amor.' },
+        { title: 'Usseewa', artist: 'Ado', youtubeId: 'Qp3b-RXtz4w', category: 'Indie/Pop/Geek', fallbackLyrics: 'Haa? Ussee ussee usseewa!' },
+        { title: 'World is Mine', artist: 'Hatsune Miku', youtubeId: 'jhl5afLEKdo', category: 'Indie/Pop/Geek', fallbackLyrics: 'Sekai de ichiban ohime-sama!' }
+      ]
+    };
+
+    /* =========================================================================
+       UTILIDADES Y PARTÍCULAS KAWAII (CORAZONES, ESTRELLAS, HUESOS)
+       ========================================================================= */
+    const pickRandom = (arr, exclude = null) => {
+      if (arr.length <= 1) return arr[0];
+      let item = arr[Math.floor(Math.random() * arr.length)];
+      while (item === exclude) item = arr[Math.floor(Math.random() * arr.length)];
+      return item;
+    };
+
+    function getParticleSVG(type, color) {
+      if (type === 'star') {
+        return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6L12 2z" fill="${color}" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/></svg>`;
+      }
+      if (type === 'bone') {
+        return `<svg width="24" height="16" viewBox="0 0 36 24" fill="none"><path d="M9 9.5A3.8 3.8 0 1 1 6.5 4.2A3.8 3.8 0 0 1 10.6 7.5H25.4A3.8 3.8 0 1 1 29.5 4.2A3.8 3.8 0 1 1 27 9.5V14.5A3.8 3.8 0 1 1 29.5 19.8A3.8 3.8 0 0 1 25.4 16.5H10.6A3.8 3.8 0 1 1 6.5 19.8A3.8 3.8 0 1 1 9 14.5Z" fill="#FEF3C7" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+      }
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 20.5C11.5 20.1 3 14.2 3 8.5C3 5.5 5.4 3.5 8 3.5C9.8 3.5 11.2 4.5 12 5.8C12.8 4.5 14.2 3.5 16 3.5C18.6 3.5 21 5.5 21 8.5C21 14.2 12.5 20.1 12 20.5Z" fill="${color}" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/></svg>`;
+    }
+
+    function spawnKawaiiBurst(x, y, types = ['heart'], count = 10) {
+      const colors = ['#F9A8D4', '#D8B4FE', '#FEF08A', '#A7F3D0', '#FED7AA'];
+      for (let i = 0; i < count; i++) {
+        const div = document.createElement('div');
+        div.className = 'float-particle';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.5 - 0.25);
+        const dist = 48 + Math.random() * 68;
+        div.style.left = `${x}px`;
+        div.style.top = `${y}px`;
+        div.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        div.style.setProperty('--ty', `${Math.sin(angle) * dist - 34}px`);
+        div.style.setProperty('--rot', `${Math.round(Math.random() * 44 - 22)}deg`);
+        const t = types[i % types.length];
+        const color = colors[i % colors.length];
+        div.innerHTML = getParticleSVG(t, color);
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), 1250);
+      }
+    }
+
+    /* =========================================================================
+       1. PORTADA "ÁBREME"
+       ========================================================================= */
+    const introOverlay = document.getElementById('introOverlay');
+    function openExperience(e) {
+      const r = e.currentTarget.getBoundingClientRect();
+      spawnKawaiiBurst(r.left + r.width / 2, r.top + r.height / 2, ['heart', 'star'], 18);
+      introOverlay.classList.add('is-hidden');
+      loadTrack(currentTrackIdx, true);
+      setTimeout(revisarFestejos, 900);
+    }
+    document.getElementById('introHeartBtn').addEventListener('click', openExperience);
+    document.getElementById('introOpenBtn').addEventListener('click', openExperience);
+
+    /* =========================================================================
+       3 & 4. CONTADOR + MODO BUENAS NOCHES CON BOTÓN FLOTANTE DE RESTAURAR
+       ========================================================================= */
+    const startDate = new Date(CONFIG.FECHA_INICIO);
+    function updateCounter() {
+      const diff = Math.max(0, new Date() - startDate);
+      document.getElementById('countDays').textContent = Math.floor(diff / 86400000);
+      document.getElementById('countHours').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+      document.getElementById('countMinutes').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      document.getElementById('countSeconds').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+    }
+    updateCounter();
+    setInterval(updateCounter, 1000);
+
+    let isGoodnight = false;
+    let lastGoodnightMsg = '';
+    const goodnightBanner = document.getElementById('goodnightBanner');
+    const goodnightMessage = document.getElementById('goodnightMessage');
+    const btnRestoreGoodnight = document.getElementById('btnRestoreGoodnight');
+
+    function setGoodnightMode(active) {
+      isGoodnight = active;
+      document.body.classList.toggle('goodnight-mode', active);
+      document.getElementById('goodnightLabel').textContent = active ? 'Salir de Buenas Noches' : 'Modo Buenas Noches';
+
+      if (active) {
+        lastGoodnightMsg = pickRandom(CONFIG.MENSAJES_BUENAS_NOCHES, lastGoodnightMsg);
+        goodnightMessage.textContent = lastGoodnightMsg;
+        goodnightBanner.classList.remove('hidden');
+        btnRestoreGoodnight.classList.add('hidden');
+        setPelusitaSleep(true);
+      } else {
+        goodnightBanner.classList.add('hidden');
+        btnRestoreGoodnight.classList.add('hidden');
+        setPelusitaSleep(false);
+      }
+    }
+
+    document.getElementById('btnGoodnight').addEventListener('click', () => setGoodnightMode(!isGoodnight));
+    document.getElementById('btnNextGoodnightMsg').addEventListener('click', () => {
+      lastGoodnightMsg = pickRandom(CONFIG.MENSAJES_BUENAS_NOCHES, lastGoodnightMsg);
+      goodnightMessage.textContent = lastGoodnightMsg;
+    });
+    document.getElementById('btnCloseGoodnightBanner').addEventListener('click', () => {
+      goodnightBanner.classList.add('hidden');
+      if (isGoodnight) btnRestoreGoodnight.classList.remove('hidden');
+    });
+    btnRestoreGoodnight.addEventListener('click', () => {
+      goodnightBanner.classList.remove('hidden');
+      btnRestoreGoodnight.classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* =========================================================================
+       5. PELUSITA (SALTO + CORAZONES/ESTRELLAS/HUESOS + A MIMIR REAL)
+       ========================================================================= */
+    let pelusitaSleeping = false;
+    let happyEyesTimer = null;
+
+    const pelusitaStage = document.getElementById('pelusitaStage');
+    const pelusitaGroup = document.getElementById('pelusitaGroup');
+    const pelusitaTail = document.getElementById('pelusitaTail');
+    const pelusitaEyesOpen = document.getElementById('pelusitaEyesOpen');
+    const pelusitaEyesHappy = document.getElementById('pelusitaEyesHappy');
+    const pelusitaEyesSleep = document.getElementById('pelusitaEyesSleep');
+    const pelusitaZzz = document.getElementById('pelusitaZzz');
+    const pelusitaBlanket = document.getElementById('pelusitaBlanket');
+    const pelusitaNightcap = document.getElementById('pelusitaNightcap');
+    const pelusitaBlushL = document.getElementById('pelusitaBlushL');
+    const pelusitaBlushR = document.getElementById('pelusitaBlushR');
+    const pelusitaSpeech = document.getElementById('pelusitaSpeech');
+    const pelusitaSpeakerLabel = document.getElementById('pelusitaSpeakerLabel');
+    const pelusitaStatusBadge = document.getElementById('pelusitaStatusBadge');
+    const sleepToggleLabel = document.getElementById('sleepToggleLabel');
+
+    function setPelusitaSleep(sleep) {
+      pelusitaSleeping = sleep;
+      clearTimeout(happyEyesTimer);
+
+      pelusitaEyesOpen.classList.toggle('hidden', sleep);
+      pelusitaEyesHappy.classList.add('hidden');
+      pelusitaEyesSleep.classList.toggle('hidden', !sleep);
+      pelusitaZzz.classList.toggle('hidden', !sleep);
+      pelusitaBlanket.classList.toggle('hidden', !sleep);
+      pelusitaNightcap.classList.toggle('hidden', !sleep);
+      pelusitaTail.classList.toggle('sleeping', sleep);
+      pelusitaTail.classList.remove('fast');
+      sleepToggleLabel.textContent = sleep ? 'Despertar' : 'A mimir';
+
+      if (sleep) {
+        pelusitaStatusBadge.textContent = 'Durmiendo Zzz';
+        pelusitaStatusBadge.className = 'self-start sm:self-auto px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-400/25 text-indigo-100 border border-indigo-300/40';
+        pelusitaSpeakerLabel.textContent = 'Susurro nocturno:';
+        pelusitaSpeech.textContent = 'Zzz... Pelusita ya se acurrucó con su cobijita lila.';
+      } else {
+        pelusitaStatusBadge.textContent = 'Despierto y feliz';
+        pelusitaStatusBadge.className = 'self-start sm:self-auto px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-300/20 text-emerald-200 border border-emerald-300/40';
+        pelusitaSpeakerLabel.textContent = 'Pelusita dice:';
+        pelusitaSpeech.textContent = '¡Ya desperté! ¿Me das cariñitos o un huesito?';
+      }
+    }
+
+    function interactPelusita(speechPool, particleTypes) {
+      if (pelusitaSleeping) {
+        pelusitaGroup.classList.remove('pelusita-sigh');
+        void pelusitaGroup.offsetWidth;
+        pelusitaGroup.classList.add('pelusita-sigh');
+        pelusitaSpeakerLabel.textContent = 'Susurro nocturno:';
+        pelusitaSpeech.textContent = 'Zzz... shhh, Pelusita está soñando con huesitos. Toca "Despertar" si quieres jugar.';
+        return;
+      }
+
+      pelusitaEyesOpen.classList.add('hidden');
+      pelusitaEyesHappy.classList.remove('hidden');
+      pelusitaBlushL.style.fillOpacity = '0.95';
+      pelusitaBlushR.style.fillOpacity = '0.95';
+
+      pelusitaGroup.classList.remove('pelusita-jump');
+      void pelusitaGroup.offsetWidth;
+      pelusitaGroup.classList.add('pelusita-jump');
+      pelusitaTail.classList.add('fast');
+
+      pelusitaSpeech.textContent = pickRandom(speechPool, pelusitaSpeech.textContent);
+
+      // Partículas saliendo alrededor de Pelusita
+      const rect = pelusitaStage.getBoundingClientRect();
+      spawnKawaiiBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.52, particleTypes, 12);
+
+      clearTimeout(happyEyesTimer);
+      happyEyesTimer = setTimeout(() => {
+        pelusitaTail.classList.remove('fast');
+        pelusitaBlushL.style.fillOpacity = '0.55';
+        pelusitaBlushR.style.fillOpacity = '0.55';
+        if (!pelusitaSleeping) {
+          pelusitaEyesHappy.classList.add('hidden');
+          pelusitaEyesOpen.classList.remove('hidden');
+        }
+      }, 1500);
+    }
+
+    pelusitaStage.addEventListener('click', () => interactPelusita(CONFIG.PELUSITA_CARICIA, ['heart', 'star']));
+    document.getElementById('btnPet').addEventListener('click', () => interactPelusita(CONFIG.PELUSITA_CARICIA, ['heart', 'star']));
+    document.getElementById('btnCuddle').addEventListener('click', () => interactPelusita(CONFIG.PELUSITA_MIMAR, ['heart', 'star']));
+    document.getElementById('btnTreat').addEventListener('click', () => interactPelusita(CONFIG.PELUSITA_PREMIO, ['heart', 'bone']));
+    document.getElementById('btnSleepToggle').addEventListener('click', () => setPelusitaSleep(!pelusitaSleeping));
+
+    /* =========================================================================
+       MESA DE ANTOJOS + CAMBIO DE AMBIENTE
+       ========================================================================= */
+    let activeTheme = 'lila';
+    let currentSnackKey = 'carlosv';
+
+    function setPageTheme(theme) {
+      activeTheme = theme;
+      document.body.setAttribute('data-theme', theme);
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        const current = btn.dataset.theme === theme;
+        btn.classList.toggle('ring-2', current);
+        btn.classList.toggle('ring-white/70', current);
+        btn.classList.toggle('scale-105', current);
+      });
+    }
+    document.querySelectorAll('.theme-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        setPageTheme(btn.dataset.theme);
+        spawnKawaiiBurst(e.clientX, e.clientY, ['star'], 6);
+      });
+    });
+
+    const snackRevealBox = document.getElementById('snackRevealBox');
+    function openSnack(key, e) {
+      currentSnackKey = key;
+      const snack = CONFIG.ANTOJOS[key];
+      document.getElementById('snackRevealTitle').textContent = snack.titulo;
+      const prev = document.getElementById('snackRevealPhrase').textContent.replace(/[“”]/g, '');
+      document.getElementById('snackRevealPhrase').textContent = `“${pickRandom(snack.frases, prev)}”`;
+      snackRevealBox.classList.remove('hidden');
+      if (e && e.clientX) spawnKawaiiBurst(e.clientX, e.clientY, ['heart', 'star'], 8);
+    }
+    document.querySelectorAll('.snack-btn').forEach((btn) => btn.addEventListener('click', (e) => openSnack(btn.dataset.snack, e)));
+    document.getElementById('btnAnotherSnackPhrase').addEventListener('click', (e) => openSnack(currentSnackKey, e));
+
+    /* =========================================================================
+       6. EL COFRE MÁGICO DIARIO (3 INTENTOS + 24H + CUPONES GUARDADOS)
+       ========================================================================= */
+    const CHEST_KEY = 'njn_daily_chest_v2';
+    const COUPONS_KEY = 'njn_saved_coupons_v2';
+    const CYCLE_MS = 24 * 60 * 60 * 1000;
+
+    const chestSvg = document.getElementById('chestSvg');
+    const btnChestPrimary = document.getElementById('btnChestPrimary');
+    const btnChestRetry = document.getElementById('btnChestRetry');
+    const chestTimerBox = document.getElementById('chestTimerBox');
+    const chestCountdown = document.getElementById('chestCountdown');
+    const chestClosedHint = document.getElementById('chestClosedHint');
+    const chestCardsGrid = document.getElementById('chestCardsGrid');
+    const couponSavedBadge = document.getElementById('couponSavedBadge');
+    const btnSaveCoupon = document.getElementById('btnSaveCoupon');
+    const savedCouponsList = document.getElementById('savedCouponsList');
+    const savedCouponsCount = document.getElementById('savedCouponsCount');
+
+    function loadChestState() {
+      try {
+        const raw = localStorage.getItem(CHEST_KEY);
+        if (!raw) return { attempts: 0, locked: false, resetAt: 0, data: null, couponSaved: false };
+        const st = JSON.parse(raw);
+        if (st.resetAt && Date.now() >= st.resetAt) {
+          return { attempts: 0, locked: false, resetAt: 0, data: null, couponSaved: false };
+        }
+        return st;
+      } catch {
+        return { attempts: 0, locked: false, resetAt: 0, data: null, couponSaved: false };
+      }
+    }
+
+    let chestState = loadChestState();
+    function saveChestState() {
+      try { localStorage.setItem(CHEST_KEY, JSON.stringify(chestState)); } catch {}
+    }
+
+    function loadSavedCoupons() {
+      try { return JSON.parse(localStorage.getItem(COUPONS_KEY) || '[]'); } catch { return []; }
+    }
+    let savedCoupons = loadSavedCoupons();
+    function persistCoupons() {
+      try { localStorage.setItem(COUPONS_KEY, JSON.stringify(savedCoupons)); } catch {}
+    }
+
+    function renderSavedCoupons() {
+      savedCouponsCount.textContent = `${savedCoupons.length} guardado${savedCoupons.length === 1 ? '' : 's'}`;
+      if (!savedCoupons.length) {
+        savedCouponsList.innerHTML = `<p class="text-xs text-purple-200/70 col-span-full">Aún no has guardado cupones. Abre tu cofre y pulsa "Canjear / Guardar cupón".</p>`;
+        return;
+      }
+      savedCouponsList.innerHTML = '';
+      savedCoupons.forEach((c) => {
+        const item = document.createElement('div');
+        item.className = `saved-coupon-card rounded-2xl p-3.5 border flex items-center justify-between gap-3 ${c.used ? 'bg-black/20 border-white/10 opacity-65' : 'bg-white/10 border-pink-200/35'}`;
+        item.innerHTML = `
+          <div class="min-w-0">
+            <p class="text-xs sm:text-sm font-bold text-white ${c.used ? 'line-through' : ''}">${c.text}</p>
+            <p class="text-[11px] text-purple-200/70 mt-0.5">Guardado el ${c.date}</p>
+          </div>
+          <button class="shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold border transition hover:scale-105 ${c.used ? 'bg-emerald-400/20 border-emerald-300/40 text-emerald-200 hover:bg-emerald-400/30' : 'bg-white/15 hover:bg-purple-400/30 hover:border-purple-200/70 border-white/25 text-white'}">
+            ${c.used ? 'Usado ✓' : 'Marcar usado'}
+          </button>
+        `;
+        item.querySelector('button').addEventListener('click', () => {
+          c.used = !c.used;
+          persistCoupons();
+          renderSavedCoupons();
+        });
+        savedCouponsList.appendChild(item);
+      });
+    }
+
+    function renderChestUI() {
+      if (!chestState.data) {
+        chestSvg.classList.remove('chest-opened');
+        chestClosedHint.classList.remove('hidden');
+        chestCardsGrid.classList.add('hidden');
+        btnChestPrimary.classList.remove('hidden');
+        btnChestPrimary.textContent = 'Abrir cofre mágico';
+        btnChestRetry.classList.add('hidden');
+        chestTimerBox.classList.add('hidden');
+        return;
+      }
+
+      chestSvg.classList.add('chest-opened');
+      chestClosedHint.classList.add('hidden');
+      chestCardsGrid.classList.remove('hidden');
+
+      document.getElementById('chestCompliment').textContent = chestState.data.compliment;
+      document.getElementById('chestQuote').textContent = chestState.data.quote;
+      document.getElementById('chestCoupon').textContent = chestState.data.coupon;
+
+      couponSavedBadge.classList.toggle('hidden', !chestState.couponSaved);
+      btnSaveCoupon.disabled = chestState.couponSaved;
+      btnSaveCoupon.textContent = chestState.couponSaved ? 'Guardado en tu lista ✓' : 'Canjear / Guardar cupón';
+
+      if (chestState.locked || chestState.attempts >= 3) {
+        btnChestPrimary.classList.add('hidden');
+        btnChestRetry.classList.add('hidden');
+        chestTimerBox.classList.remove('hidden');
+      } else {
+        const remaining = 3 - chestState.attempts;
+        btnChestPrimary.classList.remove('hidden');
+        btnChestPrimary.textContent = 'Conservar este cofre';
+        btnChestRetry.classList.remove('hidden');
+        btnChestRetry.textContent = `Abrir otro (${remaining}/3 intentos)`;
+        chestTimerBox.classList.add('hidden');
+      }
+    }
+
+    function rollNewChest(e) {
+      if (chestState.locked || chestState.attempts >= 3) return;
+      if (!chestState.resetAt) chestState.resetAt = Date.now() + CYCLE_MS;
+      chestState.attempts += 1;
+      chestState.couponSaved = false;
+      chestState.data = {
+        compliment: pickRandom(CONFIG.COFRE_CUMPLIDOS, chestState.data?.compliment),
+        quote: pickRandom(CONFIG.COFRE_FRASES_ROMANTICAS, chestState.data?.quote),
+        coupon: pickRandom(CONFIG.COFRE_CUPONES, chestState.data?.coupon)
+      };
+      if (chestState.attempts >= 3) chestState.locked = true;
+      saveChestState();
+      renderChestUI();
+      if (e && e.clientX) spawnKawaiiBurst(e.clientX, e.clientY, ['heart', 'star'], 12);
+    }
+
+    btnChestPrimary.addEventListener('click', (e) => {
+      if (!chestState.data) {
+        rollNewChest(e);
+      } else {
+        chestState.locked = true;
+        saveChestState();
+        renderChestUI();
+        spawnKawaiiBurst(e.clientX, e.clientY, ['heart'], 10);
+      }
+    });
+    chestSvg.addEventListener('click', (e) => { if (!chestState.data) rollNewChest(e); });
+    btnChestRetry.addEventListener('click', rollNewChest);
+
+    btnSaveCoupon.addEventListener('click', (e) => {
+      if (!chestState.data || chestState.couponSaved) return;
+      const today = new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short' });
+      savedCoupons.unshift({ id: Date.now(), text: chestState.data.coupon, date: today, used: false });
+      chestState.couponSaved = true;
+      persistCoupons();
+      saveChestState();
+      renderChestUI();
+      renderSavedCoupons();
+      spawnKawaiiBurst(e.clientX, e.clientY, ['heart', 'star'], 12);
+    });
+
+    function updateChestTimer() {
+      if (!chestState.resetAt) return;
+      const diff = chestState.resetAt - Date.now();
+      if (diff <= 0) {
+        chestState = { attempts: 0, locked: false, resetAt: 0, data: null, couponSaved: false };
+        saveChestState();
+        renderChestUI();
+        return;
+      }
+      const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const m = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      const s = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+      chestCountdown.textContent = `${h}:${m}:${s}`;
+    }
+    renderChestUI();
+    renderSavedCoupons();
+    setInterval(updateChestTimer, 1000);
+    updateChestTimer();
+
+    /* =========================================================================
+       8. EL JARDÍN DE LILAS (6 FLIP CARDS) + NOTITAS
+       ========================================================================= */
+    const memoriesGrid = document.getElementById('memoriesGrid');
+    CONFIG.RECUERDOS.forEach((rec) => {
+      const card = document.createElement('div');
+      card.className = 'flip-perspective h-[22rem] cursor-pointer select-none flip-card';
+      card.dataset.phraseIdx = '-1';
+
+      const photoVisual = rec.imagen
+        ? `<img src="${rec.imagen}" alt="${rec.titulo}" class="w-full h-52 object-cover rounded-2xl border border-purple-300/35" />`
+        : `<div class="w-full h-52 rounded-2xl bg-gradient-to-br from-purple-700/80 via-[#22144d] to-[#0b1228] border border-purple-400/30 flex flex-col items-center justify-center p-4 text-center">
+             <svg class="w-12 h-12 mb-2 sticker-svg" viewBox="0 0 48 48" fill="none">
+               <rect x="6" y="10" width="36" height="28" rx="6" fill="#C084FC" fill-opacity="0.22" stroke="#E9D5FF" stroke-width="2.5"/>
+               <circle cx="17" cy="20" r="3.5" fill="#E9D5FF"/>
+               <path d="M10 34l9-9 7 7 5-5 7 7" stroke="#C084FC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+             </svg>
+             <span class="font-display text-sm font-bold text-white">Foto #${rec.id}</span>
+             <span class="text-[11px] text-purple-200/80 mt-0.5">Pon tu foto en CONFIG (img/foto${rec.id}.jpg)</span>
+           </div>`;
+
+      card.innerHTML = `
+        <div class="flip-inner">
+          <div class="flip-face kawaii-card photo-glow-card p-3.5 flex flex-col justify-between">
+            ${photoVisual}
+            <div class="pt-3 px-1.5 flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display text-lg font-bold text-white leading-tight">${rec.titulo}</h3>
+                <p class="text-xs accent-soft font-bold">${rec.fecha}</p>
+              </div>
+              <span class="text-xs font-bold accent-text px-2.5 py-1 rounded-full bg-purple-500/20 border border-purple-400/30">Girar</span>
+            </div>
+          </div>
+
+          <div class="flip-face flip-back kawaii-card photo-glow-card p-5 flex flex-col justify-between" style="background: var(--card-bg-strong);">
+            <div>
+              <div class="flex items-center justify-between border-b accent-border pb-2 mb-3">
+                <span class="text-xs font-bold accent-soft">${rec.fecha}</span>
+                <span class="text-xs text-purple-200/75 font-bold">Recuerdo #${rec.id}</span>
+              </div>
+              <h3 class="font-display text-lg font-bold text-white mb-2">${rec.titulo}</h3>
+              <p class="text-xs sm:text-sm text-purple-100/85 leading-relaxed">${rec.contexto}</p>
+            </div>
+            <div class="mt-3 rounded-2xl bg-white/10 border accent-border p-3.5">
+              <span class="block text-[10px] font-bold uppercase tracking-widest accent-soft mb-1">Frase especial</span>
+              <p class="photo-phrase font-hand text-xl text-white leading-snug"></p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      card.addEventListener('click', (e) => {
+        if (!card.classList.contains('is-flipped')) {
+          const nextIdx = (parseInt(card.dataset.phraseIdx, 10) + 1) % rec.frases.length;
+          card.dataset.phraseIdx = String(nextIdx);
+          card.querySelector('.photo-phrase').textContent = `“${rec.frases[nextIdx]}”`;
+          spawnKawaiiBurst(e.clientX, e.clientY, ['heart'], 5);
+        }
+        card.classList.toggle('is-flipped');
+      });
+      memoriesGrid.appendChild(card);
+    });
+
+    const stickyNotesGrid = document.getElementById('stickyNotesGrid');
+    const NOTE_STYLES = [
+      { bg: '#E9D5FF', text: '#23153C', pin: '#F9A8D4', tilt: '-2deg' },
+      { bg: '#FFE4F0', text: '#3B1530', pin: '#C084FC', tilt: '1.8deg' },
+      { bg: '#FEF08A', text: '#3B2B08', pin: '#FB7185', tilt: '-1.5deg' },
+      { bg: '#A7F3D0', text: '#0F3325', pin: '#8B5CF6', tilt: '2.2deg' }
+    ];
+
+    function renderStickyNotes() {
+      const shuffled = [...CONFIG.NOTITAS].sort(() => Math.random() - 0.5).slice(0, 4);
+      stickyNotesGrid.innerHTML = '';
+      shuffled.forEach((text, idx) => {
+        const st = NOTE_STYLES[idx % NOTE_STYLES.length];
+        const note = document.createElement('button');
+        note.type = 'button';
+        note.className = 'sticky-note relative text-left rounded-2xl p-5 pt-7 cursor-pointer focus:outline-none';
+        note.style.background = st.bg;
+        note.style.color = st.text;
+        note.style.setProperty('--tilt', st.tilt);
+        note.style.animationDelay = `${idx * 0.08}s`;
+        note.innerHTML = `
+          <svg class="w-7 h-7 absolute -top-3.5 left-1/2 -translate-x-1/2 pointer-events-none sticker-svg" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="8" r="6" fill="${st.pin}" stroke="#FFFFFF" stroke-width="2"/>
+            <line x1="12" y1="14" x2="12" y2="22" stroke="#23153C" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <p class="font-hand text-2xl font-bold leading-snug text-center">${text}</p>
+        `;
+        note.addEventListener('click', (e) => {
+          note.classList.remove('is-wiggling');
+          void note.offsetWidth;
+          note.classList.add('is-wiggling');
+          spawnKawaiiBurst(e.clientX, e.clientY, ['heart', 'star'], 6);
+        });
+        stickyNotesGrid.appendChild(note);
+      });
+    }
+    document.getElementById('btnRefreshNotes').addEventListener('click', (e) => {
+      spawnKawaiiBurst(e.clientX, e.clientY, ['star'], 8);
+      stickyNotesGrid.querySelectorAll('.sticky-note').forEach((el) => el.classList.add('is-leaving'));
+      setTimeout(renderStickyNotes, 240);
+    });
+    renderStickyNotes();
+
+    /* =========================================================================
+       9. REPRODUCTOR NOCTURNO COMPLETO
+       ========================================================================= */
+    let currentTrackIdx = Math.floor(Math.random() * CONFIG.PLAYLIST.length);
+    let isPlaying = false, activeCategory = 'Todas', currentQuery = '';
+    let player = null, ytReady = false, pendiente = null, custom = false, arrastrando = false;
+    let lineas = [], lineaActiva = -1, pedidoLetra = 0;
+    const $ = (id) => document.getElementById(id);
+    const songLabel = $('songLabel'), ytWatchCurrent = $('ytWatchCurrent'), iconPlay = $('iconPlay'), iconPause = $('iconPause');
+    const playerPanel = $('playerPanel'), lyricsHeader = $('lyricsHeader'), lyricsContent = $('lyricsContent');
+    const seek = $('seekSlider'), vol = $('volumeSlider');
+    const reloj = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+    function setPlayingUI(playing) {
+      isPlaying = playing;
+      iconPlay.classList.toggle('hidden', playing);
+      iconPause.classList.toggle('hidden', !playing);
+    }
+
+    function cargarVideo(id, auto) {
+      ytWatchCurrent.href = `https://www.youtube.com/watch?v=${id}`;
+      seek.value = 0; $('playerTime').textContent = $('playerDur').textContent = '0:00';
+      if (!ytReady) { pendiente = { id, auto }; return; }
+      $('ytAviso').textContent = 'Si un video no permite verse aquí, ábrelo en YouTube.';
+      if (auto) player.loadVideoById(id); else player.cueVideoById(id);
+    }
+
+    window.onYouTubeIframeAPIReady = () => {
+      const vars = { playsinline: 1, rel: 0 };
+      if (location.protocol.startsWith('http')) vars.origin = location.origin;
+      player = new YT.Player('ytPlayer', {
+        width: '100%', height: '100%', playerVars: vars,
+        events: {
+          onReady: () => {
+            ytReady = true;
+            player.setVolume(Number(vol.value));
+            if (pendiente) cargarVideo(pendiente.id, pendiente.auto);
+          },
+          onStateChange: (e) => {
+            setPlayingUI(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING);
+            if (custom && e.data === YT.PlayerState.PLAYING) songLabel.textContent = player.getVideoData().title || 'Video de YouTube';
+            if (e.data === YT.PlayerState.ENDED) loadTrack(currentTrackIdx + 1, true);
+          },
+          onError: () => {
+            setPlayingUI(false);
+            $('ytAviso').textContent = 'Este video no se pudo reproducir aquí. Ábrelo en YouTube o elige otra canción.';
+            openPlayerTab('video');
+          }
+        }
+      });
+    };
+    const apiYT = document.createElement('script');
+    apiYT.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(apiYT);
+
+    vol.addEventListener('input', () => { if (ytReady) { player.unMute(); player.setVolume(Number(vol.value)); } });
+    seek.addEventListener('input', () => {
+      arrastrando = true;
+      if (ytReady) $('playerTime').textContent = reloj(seek.value / 1000 * player.getDuration());
+    });
+    seek.addEventListener('change', () => {
+      if (ytReady && player.getDuration()) player.seekTo(seek.value / 1000 * player.getDuration(), true);
+      arrastrando = false;
+    });
+
+    setInterval(() => {
+      if (!ytReady) return;
+      const t = player.getCurrentTime() || 0, d = player.getDuration() || 0;
+      $('playerDur').textContent = reloj(d);
+      if (!arrastrando) { $('playerTime').textContent = reloj(t); seek.value = d ? t / d * 1000 : 0; }
+      let i = -1;
+      while (i + 1 < lineas.length && lineas[i + 1].t <= t) i++;
+      if (i !== lineaActiva) {
+        lineaActiva = i;
+        lineas.forEach((l, n) => { l.el.style.color = n === i ? '#F9A8D4' : ''; l.el.style.fontWeight = n === i ? '700' : ''; });
+        if (i >= 0) lyricsContent.scrollTop = lineas[i].el.offsetTop - lyricsContent.offsetTop - lyricsContent.clientHeight / 2;
+      }
+    }, 400);
+
+    function extractYoutubeId(input) {
+      const trimmed = input.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      const match = trimmed.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    function loadTrack(idx, autoPlay = true) {
+      currentTrackIdx = (idx + CONFIG.PLAYLIST.length) % CONFIG.PLAYLIST.length;
+      const track = CONFIG.PLAYLIST[currentTrackIdx];
+      custom = false;
+      songLabel.textContent = `${track.artist} — ${track.title}`;
+      cargarVideo(track.youtubeId, autoPlay);
+      renderPlaylist();
+      fetchLyrics(track);
+    }
+
+    $('btnPlayPause').addEventListener('click', () => {
+      if (!ytReady) { songLabel.textContent = 'Cargando YouTube, intenta en un momento…'; return; }
+      if (isPlaying) player.pauseVideo(); else player.playVideo();
+    });
+    document.getElementById('btnPrevSong').addEventListener('click', () => loadTrack(currentTrackIdx - 1, true));
+    document.getElementById('btnNextSong').addEventListener('click', () => loadTrack(currentTrackIdx + 1, true));
+    document.getElementById('btnShuffle').addEventListener('click', () => {
+      let next = Math.floor(Math.random() * CONFIG.PLAYLIST.length);
+      if (next === currentTrackIdx) next = (next + 1) % CONFIG.PLAYLIST.length;
+      loadTrack(next, true);
+    });
+
+    function openPlayerTab(tabName) {
+      const alto = $('floatingPlayerBar').offsetHeight + 24;
+      playerPanel.style.bottom = `${alto}px`;
+      playerPanel.style.maxHeight = `calc(100vh - ${alto + 12}px)`;
+      playerPanel.style.overflowY = 'auto';
+      playerPanel.classList.remove('hidden');
+      ['video', 'playlist', 'lyrics'].forEach((t) => {
+        document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.player-tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'player-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pink-300/25 text-pink-200 border border-pink-300/50 transition'
+          : 'player-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-purple-100 border border-white/10 hover:bg-white/10 transition';
+      });
+    }
+
+    document.querySelectorAll('.player-tab-btn').forEach((btn) => btn.addEventListener('click', () => openPlayerTab(btn.dataset.tab)));
+    document.getElementById('btnOpenPlaylist').addEventListener('click', () => openPlayerTab('playlist'));
+    document.getElementById('btnOpenVideo').addEventListener('click', () => openPlayerTab('video'));
+    document.getElementById('btnOpenLyrics').addEventListener('click', () => openPlayerTab('lyrics'));
+    document.getElementById('btnClosePanel').addEventListener('click', () => playerPanel.classList.add('hidden'));
+
+    const musicSearchInput = document.getElementById('musicSearchInput');
+    function handleSearch() {
+      const val = musicSearchInput.value.trim();
+      if (!val) return;
+      const ytId = extractYoutubeId(val);
+      if (ytId) {
+        custom = true;
+        songLabel.textContent = 'Video de YouTube';
+        cargarVideo(ytId, true);
+        pedidoLetra++; lineas = [];
+        lyricsHeader.textContent = 'Letra';
+        lyricsContent.textContent = 'Los videos pegados por enlace no tienen letra automática.';
+      } else {
+        currentQuery = val.toLowerCase();
+        openPlayerTab('playlist');
+        renderPlaylist();
+      }
+    }
+    document.getElementById('btnSearchAction').addEventListener('click', handleSearch);
+    musicSearchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleSearch(); });
+    document.getElementById('btnOpenYtSearch').addEventListener('click', () => {
+      const q = encodeURIComponent(musicSearchInput.value.trim() || CONFIG.PLAYLIST[currentTrackIdx].artist);
+      window.open(`https://www.youtube.com/results?search_query=${q}`, '_blank', 'noopener');
+    });
+
+    const playlistItems = document.getElementById('playlistItems');
+    const artistChips = document.getElementById('artistChips');
+    CONFIG.ARTISTAS_FAVS.forEach((artist) => {
+      const chip = document.createElement('button');
+      chip.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 hover:bg-pink-300/25 text-purple-100 border border-white/15 transition';
+      chip.textContent = artist;
+      chip.addEventListener('click', () => {
+        const matchIdx = CONFIG.PLAYLIST.findIndex((s) => s.artist.toLowerCase().includes(artist.toLowerCase()));
+        if (matchIdx >= 0) {
+          loadTrack(matchIdx, true);
+          openPlayerTab('video');
+        } else {
+          window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(artist)}`, '_blank', 'noopener');
+        }
+      });
+      artistChips.appendChild(chip);
+    });
+
+    document.querySelectorAll('.cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.cat;
+        currentQuery = '';
+        document.querySelectorAll('.cat-btn').forEach((b) => {
+          const act = b.dataset.cat === activeCategory;
+          b.className = act
+            ? 'cat-btn px-3 py-1 rounded-full text-xs font-bold bg-pink-300/25 text-pink-100 border border-pink-300/50'
+            : 'cat-btn px-3 py-1 rounded-full text-xs font-bold bg-white/5 text-purple-100 border border-white/15';
+        });
+        renderPlaylist();
+      });
+    });
+
+    function renderPlaylist() {
+      playlistItems.innerHTML = '';
+      const filtered = CONFIG.PLAYLIST
+        .map((song, idx) => ({ ...song, idx }))
+        .filter((s) => (activeCategory === 'Todas' || s.category === activeCategory))
+        .filter((s) => !currentQuery || `${s.title} ${s.artist}`.toLowerCase().includes(currentQuery));
+
+      if (!filtered.length) {
+        playlistItems.innerHTML = `<div class="text-xs text-purple-200/75 p-3 text-center">No está en la lista. <a class="underline text-pink-200 font-bold" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(currentQuery)}">Buscar "${currentQuery}" en YouTube</a></div>`;
+        return;
+      }
+
+      filtered.forEach((song) => {
+        const isCurrent = song.idx === currentTrackIdx;
+        const row = document.createElement('button');
+        row.className = `w-full text-left px-3.5 py-2 rounded-xl flex items-center justify-between gap-2 text-xs transition ${isCurrent ? 'bg-pink-300/25 border border-pink-300/50 text-white' : 'bg-white/5 hover:bg-white/15 text-purple-100 border border-transparent'}`;
+        row.innerHTML = `
+          <div class="min-w-0">
+            <p class="font-bold truncate">${song.title}</p>
+            <p class="text-[11px] opacity-75 truncate">${song.artist}</p>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/30 shrink-0">${song.category}</span>
+        `;
+        row.addEventListener('click', () => loadTrack(song.idx, true));
+        playlistItems.appendChild(row);
+      });
+    }
+    // Primera canción: va aquí porque la lista ya existe
+    loadTrack(currentTrackIdx, false);
+
+    async function fetchLyrics(track) {
+      const pedido = ++pedidoLetra;
+      lineas = []; lineaActiva = -1;
+      lyricsHeader.textContent = `Letra: ${track.artist} — ${track.title}`;
+      lyricsContent.textContent = 'Buscando letra...';
+      let data = null;
+      try {
+        const res = await fetch(`https://lrclib.net/api/search?artist_name=${encodeURIComponent(track.artist)}&track_name=${encodeURIComponent(track.title)}`);
+        const lista = res.ok ? await res.json() : [];
+        data = lista.find((x) => x.syncedLyrics) || lista.find((x) => x.plainLyrics);
+      } catch {}
+      if (pedido !== pedidoLetra) return;
+      lyricsContent.textContent = '';
+      lyricsContent.scrollTop = 0;
+      if (data && data.syncedLyrics) {
+        data.syncedLyrics.split('\n').forEach((linea) => {
+          const m = linea.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
+          if (!m) return;
+          const el = document.createElement('div');
+          el.textContent = m[3] || '♪';
+          lyricsContent.appendChild(el);
+          lineas.push({ t: Number(m[1]) * 60 + Number(m[2]), el });
+        });
+      } else {
+        lyricsContent.textContent = (data && data.plainLyrics) || track.fallbackLyrics || 'Letra no disponible por el momento.';
+      }
+    }
+    document.getElementById('btnReloadLyrics').addEventListener('click', () => { if (!custom) fetchLyrics(CONFIG.PLAYLIST[currentTrackIdx]); });
+
+    /* =========================================================================
+       VENTANA DE SORPRESAS + FUEGOS ARTIFICIALES / CONFETI
+       ========================================================================= */
+    const modalSorpresa = document.getElementById('modalSorpresa');
+    const fiestaCanvas = document.getElementById('fiestaCanvas');
+    const fiestaCtx = fiestaCanvas.getContext('2d');
+    const FIESTA_COLORES = ['#F9A8D4', '#D8B4FE', '#FEF08A', '#93C5FD', '#A7F3D0', '#FED7AA'];
+    let fiestaFrame = null;
+    let chispas = [];
+
+    function detenerFiesta() {
+      cancelAnimationFrame(fiestaFrame);
+      chispas = [];
+      fiestaCtx.clearRect(0, 0, fiestaCanvas.width, fiestaCanvas.height);
+    }
+
+    function iniciarFiesta(tipo) {
+      detenerFiesta();
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let cuadro = 0;
+
+      const animar = () => {
+        const w = window.innerWidth, h = window.innerHeight;
+        if (fiestaCanvas.width !== w || fiestaCanvas.height !== h) {
+          fiestaCanvas.width = w;
+          fiestaCanvas.height = h;
+        }
+        if (tipo === 'fuegos') {
+          // Borrar poco a poco deja una estela en cada chispa
+          fiestaCtx.globalCompositeOperation = 'destination-out';
+          fiestaCtx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+          fiestaCtx.fillRect(0, 0, w, h);
+          fiestaCtx.globalCompositeOperation = 'source-over';
+        } else {
+          fiestaCtx.clearRect(0, 0, w, h);
+        }
+
+        if (tipo === 'fuegos' && cuadro % 24 === 0) {
+          const x = w * (0.12 + Math.random() * 0.76);
+          const y = h * (0.1 + Math.random() * 0.45);
+          const color = pickRandom(FIESTA_COLORES);
+          for (let i = 0; i < 56; i++) {
+            const a = (Math.PI * 2 * i) / 56;
+            const v = 1.4 + Math.random() * 3.2;
+            chispas.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.04, vida: 1, baja: 0.013, color, r: 2.4 });
+          }
+        }
+        // El confeti cae durante unos segundos y se acaba solo
+        if (tipo === 'confeti' && cuadro < 300 && cuadro % 3 === 0) {
+          for (let i = 0; i < 3; i++) {
+            chispas.push({ x: Math.random() * w, y: -10, vx: Math.random() * 2 - 1, vy: 2 + Math.random() * 2.5, g: 0.01, vida: 1, baja: 0.004, color: pickRandom(FIESTA_COLORES), r: 4 + Math.random() * 3, papel: true, giro: Math.random() * 6 });
+          }
+        }
+
+        chispas = chispas.filter((c) => c.vida > 0 && c.y < h + 20);
+        chispas.forEach((c) => {
+          c.x += c.vx;
+          c.y += c.vy;
+          c.vy += c.g;
+          c.vida -= c.baja;
+          fiestaCtx.globalAlpha = Math.max(0, Math.min(1, c.vida * 1.4));
+          fiestaCtx.fillStyle = c.color;
+          if (c.papel) {
+            c.giro += 0.12;
+            fiestaCtx.fillRect(c.x, c.y, c.r, c.r * 1.6 * Math.abs(Math.cos(c.giro)) + 1);
+          } else {
+            fiestaCtx.beginPath();
+            fiestaCtx.arc(c.x, c.y, c.r * c.vida + 0.8, 0, Math.PI * 2);
+            fiestaCtx.fill();
+          }
+        });
+        fiestaCtx.globalAlpha = 1;
+        cuadro++;
+        fiestaFrame = requestAnimationFrame(animar);
+      };
+      animar();
+    }
+
+    function abrirModal(etiqueta, titulo, texto, fiesta) {
+      document.getElementById('modalEtiqueta').textContent = etiqueta;
+      document.getElementById('modalTitulo').textContent = titulo;
+      document.getElementById('modalTexto').textContent = texto;
+      const carta = document.getElementById('modalCarta');
+      // En Año Nuevo primero se ven los fuegos solos y luego aparece el mensaje
+      const conEspera = fiesta === 'fuegos' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      carta.style.animationDelay = conEspera ? '3s' : '0s';
+      carta.style.animationFillMode = 'backwards';
+      modalSorpresa.classList.remove('hidden');
+      carta.scrollTop = 0;
+      if (fiesta) iniciarFiesta(fiesta); else detenerFiesta();
+    }
+    function cerrarModal() {
+      modalSorpresa.classList.add('hidden');
+      detenerFiesta();
+    }
+    document.getElementById('btnCerrarModal').addEventListener('click', cerrarModal);
+    modalSorpresa.addEventListener('click', (e) => { if (e.target === modalSorpresa) cerrarModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarModal(); });
+
+    /* =========================================================================
+       AÑO NUEVO + FESTEJO DE CADA DÍA 10
+       Para probarlos sin esperar: agrega al final de la dirección
+       ?probar=anonuevo   o   ?probar=mes
+       ========================================================================= */
+    const PRUEBA = new URLSearchParams(window.location.search).get('probar');
+    const fechaAnioNuevo = new Date(CONFIG.FECHA_ANIO_NUEVO);
+    const finAnioNuevo = new Date(fechaAnioNuevo.getTime() + 7 * 86400000);
+    let ultimoFestejo = '';
+
+    const esAnioNuevo = (ahora) => PRUEBA === 'anonuevo' || (ahora >= fechaAnioNuevo && ahora < finAnioNuevo);
+
+    function datosMes(ahora) {
+      const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+      let proximo = new Date(ahora.getFullYear(), ahora.getMonth(), 10);
+      if (hoy > proximo) proximo = new Date(ahora.getFullYear(), ahora.getMonth() + 1, 10);
+      const primero = new Date(startDate.getFullYear(), startDate.getMonth() + 1, 10);
+      if (proximo < primero) proximo = primero;
+      const meses = (proximo.getFullYear() - startDate.getFullYear()) * 12 + proximo.getMonth() - startDate.getMonth();
+      const faltan = PRUEBA === 'mes' ? 0 : Math.round((proximo - hoy) / 86400000);
+      return { meses, faltan, proximo };
+    }
+
+    function textoTiempo(meses) {
+      const anios = Math.floor(meses / 12);
+      const resto = meses % 12;
+      const partes = [];
+      if (anios) partes.push(`${anios} año${anios > 1 ? 's' : ''}`);
+      if (resto) partes.push(`${resto} mes${resto > 1 ? 'es' : ''}`);
+      return partes.join(' y ');
+    }
+
+    function mostrarAnioNuevo() {
+      abrirModal('1 de enero', `¡Feliz ${fechaAnioNuevo.getFullYear()}! 🎆`, CONFIG.MENSAJE_ANIO_NUEVO, 'fuegos');
+    }
+    function mostrarMes() {
+      const { meses } = datosMes(new Date());
+      const mensaje = CONFIG.MENSAJES_MES[(meses - 1) % CONFIG.MENSAJES_MES.length];
+      abrirModal('Hoy es nuestro día 10', `¡${textoTiempo(meses)} juntos!`, mensaje, 'confeti');
+    }
+
+    // Lanza la sorpresa una sola vez por visita (o al dar la medianoche)
+    function revisarFestejos() {
+      if (!introOverlay.classList.contains('is-hidden')) return;
+      const ahora = new Date();
+      if (esAnioNuevo(ahora)) {
+        if (ultimoFestejo !== 'anio') { ultimoFestejo = 'anio'; mostrarAnioNuevo(); }
+      } else if (datosMes(ahora).faltan === 0) {
+        const clave = `mes-${datosMes(ahora).meses}`;
+        if (ultimoFestejo !== clave) { ultimoFestejo = clave; mostrarMes(); }
+      }
+    }
+
+    function actualizarFestejos() {
+      const ahora = new Date();
+
+      const caja = document.getElementById('cajaAnioNuevo');
+      const texto = document.getElementById('textoAnioNuevo');
+      const boton = document.getElementById('btnAnioNuevo');
+      const yaLlego = esAnioNuevo(ahora);
+      const falta = fechaAnioNuevo - ahora;
+      const cerca = falta > 0 && falta < 8 * 86400000;
+      caja.classList.toggle('hidden', !yaLlego && !cerca);
+      boton.classList.toggle('hidden', !yaLlego);
+      if (yaLlego) {
+        texto.textContent = '¡Ya llegó!';
+      } else if (cerca) {
+        const dias = Math.floor(falta / 86400000);
+        const reloj = [falta / 3600000 % 24, falta / 60000 % 60, falta / 1000 % 60]
+          .map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
+        texto.textContent = `Faltan ${dias ? `${dias} d ` : ''}${reloj}`;
+      }
+
+      const { meses, faltan } = datosMes(ahora);
+      document.getElementById('textoMes').textContent = faltan === 0
+        ? `¡Hoy cumplimos ${textoTiempo(meses)}!`
+        : `${textoTiempo(meses)} en ${faltan} día${faltan === 1 ? '' : 's'}`;
+      document.getElementById('btnFestejoMes').classList.toggle('hidden', faltan !== 0);
+
+      revisarFestejos();
+    }
+    document.getElementById('btnAnioNuevo').addEventListener('click', mostrarAnioNuevo);
+    document.getElementById('btnFestejoMes').addEventListener('click', mostrarMes);
+    actualizarFestejos();
+    setInterval(actualizarFestejos, 1000);
+
+    /* =========================================================================
+       CARTAS "ÁBRELA CUANDO..."
+       ========================================================================= */
+    const CARTAS_KEY = 'njn_cartas_abiertas';
+    let cartasAbiertas = [];
+    try { cartasAbiertas = JSON.parse(localStorage.getItem(CARTAS_KEY) || '[]'); } catch {}
+
+    function renderCartas() {
+      const grid = document.getElementById('cartasGrid');
+      grid.innerHTML = '';
+      CONFIG.CARTAS.forEach((carta) => {
+        const abierta = cartasAbiertas.includes(carta.id);
+        const sobre = document.createElement('button');
+        sobre.type = 'button';
+        sobre.className = 'hover-lift-card rounded-3xl bg-black/25 border accent-border p-4 flex flex-col items-center text-center';
+        sobre.innerHTML = `
+          <svg class="w-16 h-12 sticker-svg" viewBox="0 0 64 48" fill="none">
+            <rect x="3" y="5" width="58" height="38" rx="7" fill="${carta.color}" stroke="#FFFFFF" stroke-width="3"/>
+            <path d="M6 10 L32 28 L58 10" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="32" cy="28" r="6" fill="#FB7185" stroke="#FFFFFF" stroke-width="2"/>
+          </svg>
+          <span class="mt-2 text-sm font-bold text-white leading-snug">Cuando ${carta.titulo}</span>
+          <span class="mt-1 text-[11px] font-bold accent-soft">${abierta ? 'Ya la abriste ✓' : 'Sin abrir'}</span>
+        `;
+        sobre.addEventListener('click', () => {
+          if (!cartasAbiertas.includes(carta.id)) {
+            cartasAbiertas.push(carta.id);
+            try { localStorage.setItem(CARTAS_KEY, JSON.stringify(cartasAbiertas)); } catch {}
+            renderCartas();
+          }
+          abrirModal('Ábrela cuando…', `Cuando ${carta.titulo}`, carta.texto);
+        });
+        grid.appendChild(sobre);
+      });
+    }
+    renderCartas();
+
+    /* =========================================================================
+       FRASCO DE RAZONES (no repite hasta que salgan todas)
+       ========================================================================= */
+    let razonesPendientes = [];
+    document.getElementById('btnFrasco').addEventListener('click', () => {
+      if (!razonesPendientes.length) razonesPendientes = [...CONFIG.RAZONES].sort(() => Math.random() - 0.5);
+      const razon = razonesPendientes.pop();
+      document.getElementById('razonTexto').textContent = `“${razon}”`;
+      document.getElementById('razonContador').textContent = `Razón ${CONFIG.RAZONES.length - razonesPendientes.length} de ${CONFIG.RAZONES.length}`;
+
+      const frasco = document.getElementById('frascoSvg');
+      frasco.classList.remove('frasco-mueve');
+      void frasco.getBoundingClientRect();
+      frasco.classList.add('frasco-mueve');
+      const r = frasco.getBoundingClientRect();
+      spawnKawaiiBurst(r.left + r.width / 2, r.top + r.height * 0.2, ['heart'], 7);
+    });
+
+    /* =========================================================================
+       2. CIELO ESTRELLADO: PUNTITOS + BOLITAS DIFUMINADAS + DESTELLOS
+       ========================================================================= */
+    const canvas = document.getElementById('nightCanvas');
+    const ctx = canvas.getContext('2d');
+    let skyW = 0, skyH = 0;
+    let tinyStars = [], bokehOrbs = [], brightStars = [];
+
+    // Colores del cielo según el ambiente (formato R,G,B)
+    const SKY_PALETTES = {
+      lila: {
+        stars: ['#FFFFFF', '#FFFFFF', '#DBEAFE', '#BFDBFE'],
+        glow: ['59,130,246', '56,189,248', '147,197,253', '37,99,235']
+      },
+      chocolate: {
+        stars: ['#FFFFFF', '#FFF7ED', '#FEF08A', '#FED7AA'],
+        glow: ['254,215,170', '253,230,138', '217,155,102', '255,255,255']
+      },
+      camaron: {
+        stars: ['#FFFFFF', '#FFE4E6', '#F5F3FF', '#FED7AA'],
+        glow: ['253,164,175', '233,213,255', '254,215,170', '255,255,255']
+      }
+    };
+
+    const glowCache = {};
+    function glowSprite(rgb, soft) {
+      const key = rgb + soft;
+      if (glowCache[key]) return glowCache[key];
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, `rgba(${rgb},1)`);
+      // soft = bolita desenfocada; si no, halo que se apaga rápido
+      grad.addColorStop(soft ? 0.6 : 0.25, `rgba(${rgb},${soft ? 0.7 : 0.45})`);
+      grad.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 64, 64);
+      return (glowCache[key] = c);
+    }
+
+    const rand = (min, max) => min + Math.random() * (max - min);
+    const clampCount = (n, min, max) => Math.round(Math.min(max, Math.max(min, n)));
+
+    function createSky() {
+      const area = skyW * skyH;
+      const base = () => ({
+        x: Math.random() * skyW,
+        y: Math.random() * skyH,
+        phase: rand(0, Math.PI * 2),
+        color: Math.floor(Math.random() * 4)
+      });
+
+      tinyStars = Array.from({ length: clampCount(area / 2600, 130, 520) }, () => ({
+        ...base(), r: Math.pow(Math.random(), 2.2) * 1.3 + 0.45,
+        speed: rand(0.008, 0.03), vy: rand(-0.06, -0.01)
+      }));
+
+      bokehOrbs = Array.from({ length: clampCount(area / 20000, 22, 70) }, () => ({
+        ...base(), r: rand(3, 14), alpha: rand(0.14, 0.42),
+        speed: rand(0.005, 0.014), vy: rand(-0.12, -0.03)
+      }));
+
+      // Más destellos juntos arriba a la derecha, como en la imagen de referencia
+      brightStars = Array.from({ length: clampCount(area / 48000, 9, 28) }, (_, i) => {
+        const star = {
+          ...base(), r: rand(1.3, 2.8),
+          speed: rand(0.008, 0.022), vy: rand(-0.05, -0.01),
+          warm: i % 11 === 0
+        };
+        if (i % 2 === 0) {
+          star.x = skyW * rand(0.55, 0.98);
+          star.y = skyH * rand(0.08, 0.62);
+        }
+        return star;
+      });
+    }
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const widthChanged = window.innerWidth !== skyW;
+      skyW = window.innerWidth;
+      skyH = window.innerHeight;
+      canvas.width = skyW * dpr;
+      canvas.height = skyH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // En el celular la barra del navegador cambia el alto: no revolvemos las estrellas
+      if (widthChanged) createSky();
+    }
+
+    function moveStar(s) {
+      s.phase += s.speed;
+      s.y += s.vy;
+      if (s.y < -30) s.y = skyH + 30;
+      return (Math.sin(s.phase) + 1) * 0.5;
+    }
+
+    function drawGlow(rgb, soft, x, y, r, alpha) {
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(glowSprite(rgb, soft), x - r, y - r, r * 2, r * 2);
+    }
+
+    function dot(x, y, r, color, alpha) {
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawStarrySky() {
+      const pal = SKY_PALETTES[activeTheme] || SKY_PALETTES.lila;
+      ctx.clearRect(0, 0, skyW, skyH);
+
+      bokehOrbs.forEach((b) => {
+        const t = moveStar(b);
+        drawGlow(pal.glow[b.color], true, b.x, b.y, b.r, b.alpha * (0.55 + t * 0.45));
+      });
+
+      tinyStars.forEach((s) => {
+        const t = moveStar(s);
+        dot(s.x, s.y, s.r, pal.stars[s.color], 0.3 + t * 0.7);
+      });
+
+      brightStars.forEach((s) => {
+        const t = moveStar(s);
+        const glow = s.warm ? '254,240,190' : pal.glow[s.color];
+        const ray = s.r * (3.5 + t * 3);
+
+        drawGlow(glow, false, s.x, s.y, s.r * (6 + t * 2.5), 0.55 + t * 0.35);
+
+        ctx.globalAlpha = 0.35 + t * 0.55;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y - ray);
+        ctx.quadraticCurveTo(s.x, s.y, s.x + ray, s.y);
+        ctx.quadraticCurveTo(s.x, s.y, s.x, s.y + ray);
+        ctx.quadraticCurveTo(s.x, s.y, s.x - ray, s.y);
+        ctx.quadraticCurveTo(s.x, s.y, s.x, s.y - ray);
+        ctx.fill();
+
+        dot(s.x, s.y, s.r, '#FFFFFF', 0.75 + t * 0.25);
+      });
+
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(drawStarrySky);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    drawStarrySky();
+  </script>
+</body>
+</html>
