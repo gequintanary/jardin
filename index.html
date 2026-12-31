@@ -462,8 +462,18 @@
     #playerPanel.mini #tabVideo > div { display: block; }
     #playerPanel.mini .marco-video { max-width: none; }
     #playerPanel.mini #btnRestaurar { display: block; }
-    #collage { columns: 2 180px; column-gap: 12px; }
-    #collage img { width: 100%; margin-bottom: 12px; border-radius: 16px; border: 4px solid rgba(255,255,255,.85); break-inside: avoid; }
+    
+    #seccionCollage .marco-collage { border: 1px solid rgba(253,230,138,.45); border-radius: 32px; padding: 28px 16px; background: rgba(20,16,48,.55); box-shadow: 0 0 40px rgba(216,180,254,.25); }
+    #collage { display: flex; flex-wrap: wrap; justify-content: center; gap: 26px; }
+    #collage figure { position: relative; width: min(300px, 100%); margin: 0; padding: 14px 14px 10px; transform: rotate(-2.5deg); transition: transform .3s; }
+    #collage figure:nth-child(even) { transform: rotate(2.5deg); }
+    #collage figure:hover { transform: rotate(0) scale(1.05); z-index: 2; }
+    #collage figure::before { content: ""; position: absolute; top: -10px; left: 50%; width: 90px; height: 22px; margin-left: -45px; background: rgba(253,230,138,.65); transform: rotate(-3deg); }
+    #collage img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; }
+    #collage figcaption { text-align: center; padding-top: 8px; font-size: 1.3rem; color: #FBCFE8; }
+    #tabVideo.con-letra .marco-video { max-width: 46vh; }
+    #tabVideo.con-letra p { display: none; }
+    #playerPanel.mini #tabVideo .marco-video { max-width: none; }
   </style>
 </head>
 
@@ -1164,9 +1174,12 @@
       <p id="razonTexto" class="font-hand text-2xl sm:text-3xl text-white leading-snug max-w-xl mx-auto mt-3 min-h-[4rem]">Hay muchas guardadas aquí adentro…</p>
       <p id="razonContador" class="text-xs font-bold accent-soft mt-1"></p>
     </section>
-  <section id="seccionCollage" class="hidden max-w-5xl mx-auto px-4 py-8">
-    <h2 class="font-display text-2xl text-center text-white mb-4">Nuestro collage</h2>
-    <div id="collage"></div>
+  <section id="seccionCollage" class="hidden max-w-5xl mx-auto px-4 py-10">
+    <div class="marco-collage">
+      <h2 class="font-display text-3xl text-center text-white">✨ Nuestro collage ✨</h2>
+      <p class="font-hand text-xl text-center text-pink-200 mt-1 mb-8">Pedacitos de nosotros que quiero guardar siempre ♥</p>
+      <div id="collage"></div>
+    </div>
   </section>
 </main>
 
@@ -2501,14 +2514,33 @@
 
     /* ---------- COLLAGE: img/collage1.jpg, collage2.jpg, ... ---------- */
     for (let n = 1; n <= 20; n++) {
+      const foto = document.createElement('figure');
+      foto.className = 'kawaii-card photo-glow-card';
+      foto.style.display = 'none';
       const img = document.createElement('img');
       img.alt = `Recuerdo ${n}`;
-      img.style.display = 'none';
-      img.onload = () => { img.style.display = ''; $('seccionCollage').classList.remove('hidden'); };
-      img.onerror = () => img.remove();
+      const pie = document.createElement('figcaption');
+      pie.className = 'font-hand';
+      pie.textContent = '♥';
+      img.onload = () => { foto.style.display = ''; $('seccionCollage').classList.remove('hidden'); };
+      img.onerror = () => foto.remove();
       img.src = `img/collage${n}.jpg`;
-      $('collage').appendChild(img);
+      foto.append(img, pie);
+      $('collage').appendChild(foto);
     }
+
+    /* ---------- ALTO DE LA LETRA: llena lo que queda del panel ---------- */
+    function ajustarLetra() {
+      const abierta = $('boxLetra').open;
+      $('tabVideo').classList.toggle('con-letra', abierta);
+      if (!abierta || !lyricsContent.offsetParent || playerPanel.classList.contains('mini')) return;
+      if (!playerPanel.style.height) playerPanel.style.height = playerPanel.style.maxHeight;
+      const arriba = lyricsContent.getBoundingClientRect().top - playerPanel.getBoundingClientRect().top + playerPanel.scrollTop;
+      const alto = `${Math.max(240, playerPanel.clientHeight - arriba - 14)}px`;
+      if (lyricsContent.style.height !== alto) { lyricsContent.style.height = alto; lineaActiva = -1; }
+    }
+    $('boxLetra').addEventListener('toggle', ajustarLetra);
+    setInterval(ajustarLetra, 300);
 
     // Primera canción: va aquí porque la lista ya existe
     loadTrack(currentTrackIdx, false);
