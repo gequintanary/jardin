@@ -447,6 +447,9 @@
     ::-webkit-scrollbar { width: 8px; }
     ::-webkit-scrollbar-track { background: #070D21; }
     ::-webkit-scrollbar-thumb { background: rgba(216, 180, 254, 0.35); border-radius: 999px; }
+    .flip-card .flip-inner { display: grid; height: 100%; min-height: 22rem; }
+    .flip-card .flip-face { position: relative; inset: auto; grid-area: 1 / 1; height: auto; }
+    details > summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #FBCFE8; padding: 4px 0; }
   </style>
 </head>
 
@@ -1163,7 +1166,7 @@
   <!-- =========================================================================
        9. REPRODUCTOR NOCTURNO COMPLETO (SIEMPRE VISIBLE COMO HIJO DIRECTO DE BODY)
        ========================================================================= -->
-  <div id="playerPanel" class="hidden fixed bottom-[78px] left-1/2 -translate-x-1/2 w-[min(920px,calc(100vw-24px))] z-[1499] player-glass rounded-3xl p-4 sm:p-5">
+  <div id="playerPanel" class="hidden fixed bottom-[78px] left-1/2 -translate-x-1/2 w-[min(1100px,calc(100vw-24px))] z-[1499] player-glass rounded-3xl p-4 sm:p-5">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3 mb-3.5">
       <div class="flex items-center gap-1.5">
         <button data-tab="playlist" class="player-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pink-300/25 text-pink-200 border border-pink-300/50 transition">
@@ -1208,7 +1211,18 @@
           <p class="text-[11px] text-purple-200/70 mt-1.5">
             <span id="ytAviso">Si un video no permite verse aquí, ábrelo en YouTube con el enlace de abajo.</span><br><a href="https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fwww.youtube.com" target="_blank" rel="noopener" class="underline font-bold text-pink-200">Iniciar sesión en YouTube</a>
           </p>
-        </div>
+        <details id="boxLetra" open class="mt-2"><summary>Letra (tocar para ocultar o mostrar)</summary>
+<div class="space-y-2 pt-1">
+      <div class="flex items-center justify-between gap-2">
+        <h4 id="lyricsHeader" class="text-xs sm:text-sm font-bold text-pink-200">Letra</h4>
+        <button id="btnReloadLyrics" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white transition">
+          Recargar letra
+        </button>
+      </div>
+      <pre id="lyricsContent" class="relative max-h-48 overflow-y-auto whitespace-pre-wrap font-sans text-xs sm:text-sm text-purple-50/90 leading-relaxed bg-black/30 rounded-2xl p-4 border border-white/10"></pre>
+</div>
+</details>
+</div>
 
         <div class="md:col-span-5 space-y-2.5">
           <label for="musicSearchInput" class="block text-xs font-bold text-purple-100">Buscar canción o pegar enlace de YouTube</label>
@@ -1221,18 +1235,12 @@
           </button>
           <div class="space-y-2 border-t border-white/15 pt-2">
             <button id="btnGoogle" class="kawaii-btn w-full py-2 rounded-xl text-xs">Ver mis listas de YouTube</button>
-            <div id="misListas" class="flex flex-wrap gap-1.5"></div>
-            <div id="misVideos" class="max-h-40 overflow-y-auto space-y-1"></div>
+            <details id="boxVideos" open><summary>Mi YouTube (tocar para ocultar o mostrar)</summary>
+              <div id="misListas" class="flex flex-wrap gap-1.5 mb-2"></div>
+              <div id="misVideos" class="grid grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-1"></div>
+            </details>
           </div>
-<div class="space-y-2 pt-1">
-      <div class="flex items-center justify-between gap-2">
-        <h4 id="lyricsHeader" class="text-xs sm:text-sm font-bold text-pink-200">Letra</h4>
-        <button id="btnReloadLyrics" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white transition">
-          Recargar letra
-        </button>
-      </div>
-      <pre id="lyricsContent" class="relative max-h-40 overflow-y-auto whitespace-pre-wrap font-sans text-xs sm:text-sm text-purple-50/90 leading-relaxed bg-black/30 rounded-2xl p-4 border border-white/10"></pre>
-</div>
+
         </div>
       </div>
     </div>
@@ -2036,7 +2044,7 @@
     const memoriesGrid = document.getElementById('memoriesGrid');
     CONFIG.RECUERDOS.forEach((rec) => {
       const card = document.createElement('div');
-      card.className = 'flip-perspective h-[22rem] cursor-pointer select-none flip-card';
+      card.className = 'flip-perspective min-h-[22rem] cursor-pointer select-none flip-card';
       card.dataset.phraseIdx = '-1';
 
       const photoVisual = `<div class="relative"><div class="w-full h-52 rounded-2xl bg-gradient-to-br from-purple-700/80 via-[#22144d] to-[#0b1228] border border-purple-400/30 flex flex-col items-center justify-center p-4 text-center">
@@ -2209,7 +2217,7 @@
       if (i !== lineaActiva) {
         lineaActiva = i;
         lineas.forEach((l, n) => { l.el.style.color = n === i ? '#F9A8D4' : ''; l.el.style.fontWeight = n === i ? '700' : ''; });
-        if (i >= 0) lyricsContent.scrollTop = lineas[i].el.offsetTop - lyricsContent.offsetTop - lyricsContent.clientHeight / 2;
+        if (i >= 0) lyricsContent.scrollTop = lineas[i].el.offsetTop - lyricsContent.clientHeight / 2;
       }
     }, 400);
 
@@ -2262,7 +2270,7 @@
     document.querySelectorAll('.player-tab-btn').forEach((btn) => btn.addEventListener('click', () => openPlayerTab(btn.dataset.tab)));
     document.getElementById('btnOpenPlaylist').addEventListener('click', () => openPlayerTab('playlist'));
     document.getElementById('btnOpenVideo').addEventListener('click', () => openPlayerTab('video'));
-    document.getElementById('btnOpenLyrics').addEventListener('click', () => openPlayerTab('video'));
+    document.getElementById('btnOpenLyrics').addEventListener('click', () => { openPlayerTab('video'); $('boxLetra').open = true; $('boxLetra').scrollIntoView({ block: 'nearest' }); });
     document.getElementById('btnClosePanel').addEventListener('click', () => playerPanel.classList.add('hidden'));
 
     const musicSearchInput = document.getElementById('musicSearchInput');
@@ -2382,18 +2390,43 @@
       b.className = clase; b.textContent = texto; b.addEventListener('click', accion);
       return b;
     }
-    function aviso(texto) { $('misVideos').textContent = texto; $('misVideos').style.fontSize = '12px'; }
+    function aviso(texto) {
+      const caja = $('misVideos');
+      caja.textContent = '';
+      if (!texto) return;
+      const p = document.createElement('p');
+      p.className = 'col-span-2 text-xs'; p.textContent = texto;
+      caja.appendChild(p);
+    }
 
-    async function mostrarVideos(ruta) {
+    async function mostrarVideos(ruta, soloMusica) {
+      $('boxVideos').open = true;
       aviso('Cargando…');
       try {
         const data = await api(ruta);
-        const videos = data.items.map((x) => ({
+        const videos = data.items.filter((x) => !soloMusica || x.snippet.categoryId === '10').map((x) => ({
+          img: x.snippet.thumbnails?.medium?.url,
           id: x.id.videoId || x.snippet.resourceId?.videoId || x.id,
           titulo: limpio(x.snippet.title)
         })).filter((v) => v.titulo !== 'Private video' && v.titulo !== 'Deleted video');
         aviso(videos.length ? '' : 'No hay videos aquí.');
-        videos.forEach((v, i) => $('misVideos').appendChild(boton(v.titulo, 'block w-full text-left truncate px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-xs', () => { cola = videos; ponerDeCola(i); })));
+        videos.forEach((v, i) => {
+          const tarjeta = boton('', 'text-left rounded-xl overflow-hidden bg-white/5 hover:bg-white/15 border border-white/10', () => {
+            cola = videos;
+            ponerDeCola(i);
+            [...$('misVideos').children].forEach((c) => c.style.borderColor = '');
+            tarjeta.style.borderColor = '#F9A8D4';
+            playerPanel.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+          const img = document.createElement('img');
+          img.src = v.img || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`;
+          img.alt = ''; img.loading = 'lazy'; img.className = 'w-full aspect-video object-cover';
+          const t = document.createElement('span');
+          t.className = 'block px-2 py-1 text-[11px] leading-snug line-clamp-2';
+          t.textContent = v.titulo; tarjeta.title = v.titulo;
+          tarjeta.append(img, t);
+          $('misVideos').appendChild(tarjeta);
+        });
       } catch { aviso('No se pudo cargar. Vuelve a iniciar sesión o intenta más tarde.'); }
     }
     function buscarYT(q) {
@@ -2404,6 +2437,8 @@
       const caja = $('misListas');
       caja.innerHTML = '';
       caja.appendChild(boton('Me gustan', chip, () => mostrarVideos('videos?part=snippet&myRating=like&maxResults=50')));
+      caja.appendChild(boton('Solo música', chip, () => mostrarVideos('videos?part=snippet&myRating=like&maxResults=50', true)));
+      mostrarVideos('videos?part=snippet&myRating=like&maxResults=50', true);
       try {
         const data = await api('playlists?part=snippet&mine=true&maxResults=50');
         data.items.forEach((l) => caja.appendChild(boton(l.snippet.title, chip, () => mostrarVideos(`playlistItems?part=snippet&maxResults=50&playlistId=${l.id}`))));
