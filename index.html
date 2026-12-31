@@ -1172,9 +1172,7 @@
         <button data-tab="video" class="player-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-purple-100 border border-white/10 hover:bg-white/10 transition">
           Video / Buscar
         </button>
-        <button data-tab="lyrics" class="player-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-purple-100 border border-white/10 hover:bg-white/10 transition">
-          Letra
-        </button>
+        
       </div>
 
       <div class="flex items-center gap-2">
@@ -1221,20 +1219,25 @@
           <button id="btnOpenYtSearch" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-purple-100 transition">
             Buscar directamente en YouTube
           </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB LETRA -->
-    <div id="tabLyrics" class="hidden space-y-2.5">
+          <div class="space-y-2 border-t border-white/15 pt-2">
+            <button id="btnGoogle" class="kawaii-btn w-full py-2 rounded-xl text-xs">Ver mis listas de YouTube</button>
+            <div id="misListas" class="flex flex-wrap gap-1.5"></div>
+            <div id="misVideos" class="max-h-40 overflow-y-auto space-y-1"></div>
+          </div>
+<div class="space-y-2 pt-1">
       <div class="flex items-center justify-between gap-2">
         <h4 id="lyricsHeader" class="text-xs sm:text-sm font-bold text-pink-200">Letra</h4>
         <button id="btnReloadLyrics" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white transition">
           Recargar letra
         </button>
       </div>
-      <pre id="lyricsContent" class="max-h-56 overflow-y-auto whitespace-pre-wrap font-sans text-xs sm:text-sm text-purple-50/90 leading-relaxed bg-black/30 rounded-2xl p-4 border border-white/10"></pre>
+      <pre id="lyricsContent" class="relative max-h-40 overflow-y-auto whitespace-pre-wrap font-sans text-xs sm:text-sm text-purple-50/90 leading-relaxed bg-black/30 rounded-2xl p-4 border border-white/10"></pre>
+</div>
+        </div>
+      </div>
     </div>
+
+
   </div>
 
   <!-- Barra inferior flotante fija con iconos retro pixel-art -->
@@ -1362,6 +1365,9 @@
     const CONFIG = {
       FECHA_INICIO: '2026-06-10T00:00:00',
 
+      // Pega aquí tu ID de cliente de Google (termina en .apps.googleusercontent.com)
+      GOOGLE_CLIENT_ID: '',
+
       MENSAJES_BUENAS_NOCHES: [
 	'Dulces sueños, mi amor. Estoy pensando en ti antes de dormir; nos vemos mañana ^^.',
         'Descansa mucho, mi amor. Ojalá sueñes muy bonito hoy.',
@@ -1462,7 +1468,7 @@
           id: 1,
           titulo: 'Nuestro inicio',
           fecha: '10 de junio',
-          imagen: '', // Ej: 'img/foto1.jpg'
+          imagen: 'img/foto1.jpg',
           contexto: 'Ese día empezó nuestra historia de amor, no olvidaré lo tierno y nervioso que te veías confesando tu amor por mí ^^. Aunque me haya tomado por sorpresa cuando estaba a punto de irme, me alegra que lo hayamos podido hablar con calma y tomar la decisión de estar juntos :3. No me arrepiento de nada y fue la mejor decisión que he tomado en mi vida <3.',
           frases: [
             'Qué suerte tuve el 10 de junio de empezar esta historia contigo.',
@@ -1474,7 +1480,7 @@
           id: 2,
           titulo: 'Backrooms',
           fecha: '10 de junio',
-          imagen: '', // Ej: 'img/foto2.jpg'
+          imagen: 'img/foto2.jpg',
           contexto: 'Fue bastante curioso cómo el día que empezamos a salir vimos la de los Backrooms, que dio cosita, pero más que eso, cómo empezamos a crear fotos a partir de ello. Como yo atravesando tu cuarto yendo por ti, Pelusita 333 y así. Fue chistoso.',
           frases: [
             'Me encanta cómo me haces reír hasta que me duele la panza.',
@@ -1486,7 +1492,7 @@
           id: 3,
           titulo: 'Flores amarillas',
           fecha: 'Un día inolvidable - 21 de septiembre',
-          imagen: '', // Ej: 'img/foto3.jpg'
+          imagen: 'img/foto3.jpg',
           contexto: 'Era la primera vez que me regalaban flores, sobre todo en este día tan especial, y aunque estaba medio tontito que no sabían si eran para mí, fue un detalle muy bonito y hermoso que me consideraras de tal forma. Compartir mi vida contigo, seguir juntos siempre de los siempres y tenernos un cariño profundo uno por el otro es todo lo que necesito.',
           frases: [
             'Cualquier comida sabe el doble de rica si la comparto contigo.',
@@ -1498,7 +1504,7 @@
           id: 4,
           titulo: 'Modo cozy',
           fecha: 'Día tranquilo',
-          imagen: '', // Ej: 'img/foto4.jpg'
+          imagen: 'img/foto4.jpg',
           contexto: 'Ese momento disfrutando de la compañía uno del otro, tomándonos foticos, dándonos mucho amorcito y siendo felices los dos :3.',
           frases: [
             'Contigo hasta el silencio se siente bonito y lleno de paz.',
@@ -1510,7 +1516,7 @@
           id: 5,
           titulo: 'Partida',
           fecha: 'Primeros recuerdos - 13 de junio',
-          imagen: '', // Ej: 'img/foto5.jpg'
+          imagen: 'img/foto5.jpg',
           contexto: 'A 3 días de juntarnos, jugamos The Butchery con mini chafas, fue una experiencia aterradora pero agradable; estaban bien feos los monstruos t-t.',
           frases: [
             'Eres mi dúo favorito en los juegos y en la vida real.',
@@ -1522,7 +1528,7 @@
           id: 6,
           titulo: 'Mi foto favorita',
           fecha: 'Siempre contigo',
-          imagen: '', // Ej: 'img/foto6.jpg'
+          imagen: 'img/foto6.jpg',
           contexto: 'Esta foto me encanta, siempre que la veo encuentro que eres sumamente bello y tierno, puedo sentir tu amor por mí a través de ella, y cada que la veo me enamoro de ti. Claro que todas las demás fotos contigo son igual de preciosas, pero esta tiene su chispa ^^.',
           frases: [
             'Cada vez que veo esta foto me vuelvo a enamorar de ti.',
@@ -1605,10 +1611,10 @@
         { title: 'Until I Found You', artist: 'Stephen Sanchez', youtubeId: 'GxldQ9eX2wo', category: 'Románticas', fallbackLyrics: 'Georgia, wrap me up in all your...\nI would never fall in love again until I found her.' },
         { title: 'I Was Made For Lovin\' You', artist: 'Kiss', youtubeId: 'ZhIsAZO5gl0', category: 'Clásicas', fallbackLyrics: 'Tonight I wanna give it all to you...\nI was made for lovin\' you baby, you were made for lovin\' me.' },
         { title: 'Play Date', artist: 'Melanie Martinez', youtubeId: 'Nxs_mpWt2BA', category: 'Indie/Pop/Geek', fallbackLyrics: 'You call me on the telephone, you feel so far away...' },
-        { title: 'Put Your Head on My Shoulder', artist: 'Paul Anka', youtubeId: 'kvazBqAl558', category: 'Románticas', fallbackLyrics: 'Put your head on my shoulder, hold me in your arms, baby...' },
+        { title: 'Put Your Head on My Shoulder', artist: 'Paul Anka', youtubeId: 'swpPEiNmzfQ', category: 'Románticas', fallbackLyrics: 'Put your head on my shoulder, hold me in your arms, baby...' },
         { title: 'Amar Como Tú', artist: 'Steven Universe', youtubeId: '9CfY1xxbgSc', category: 'Indie/Pop/Geek', fallbackLyrics: 'Si pudiera empezar a ser la mitad de lo que crees de mí,\npodría hacer cualquier cosa, incluso aprender a amar como tú.' },
         { title: "I Don't Want to Set the World on Fire", artist: 'The Ink Spots', youtubeId: '6l6vqPUM_FE', category: 'Románticas', fallbackLyrics: "I've lost all ambition for worldly acclaim,\nI just want to be the one you love." },
-        { title: 'Que No Quede Huella', artist: 'Bronco', youtubeId: '3LSpFmja7Qk', category: 'Cumbias', fallbackLyrics: 'Que no quede huella que no, que no, que no quede huella...' },
+        { title: 'Que No Quede Huella', artist: 'Bronco', youtubeId: 'NLgelIGcfO0', category: 'Cumbias', fallbackLyrics: 'Que no quede huella que no, que no, que no quede huella...' },
         { title: 'Llorar', artist: 'Los Socios del Ritmo', youtubeId: 'U_q7vDiz9_s', category: 'Cumbias', fallbackLyrics: 'Llorar y llorar, cumbia sabrosa para bailar juntos.' },
         { title: 'Antología', artist: 'Shakira', youtubeId: 'pRpeEdMmmQ0', category: 'Románticas', fallbackLyrics: 'Para amarte necesito una razón, y es difícil creer que no exista una más que este amor.' },
         { title: 'Usseewa', artist: 'Ado', youtubeId: 'Qp3b-RXtz4w', category: 'Indie/Pop/Geek', fallbackLyrics: 'Haa? Ussee ussee usseewa!' },
@@ -2033,17 +2039,15 @@
       card.className = 'flip-perspective h-[22rem] cursor-pointer select-none flip-card';
       card.dataset.phraseIdx = '-1';
 
-      const photoVisual = rec.imagen
-        ? `<img src="${rec.imagen}" alt="${rec.titulo}" class="w-full h-52 object-cover rounded-2xl border border-purple-300/35" />`
-        : `<div class="w-full h-52 rounded-2xl bg-gradient-to-br from-purple-700/80 via-[#22144d] to-[#0b1228] border border-purple-400/30 flex flex-col items-center justify-center p-4 text-center">
+      const photoVisual = `<div class="relative"><div class="w-full h-52 rounded-2xl bg-gradient-to-br from-purple-700/80 via-[#22144d] to-[#0b1228] border border-purple-400/30 flex flex-col items-center justify-center p-4 text-center">
              <svg class="w-12 h-12 mb-2 sticker-svg" viewBox="0 0 48 48" fill="none">
                <rect x="6" y="10" width="36" height="28" rx="6" fill="#C084FC" fill-opacity="0.22" stroke="#E9D5FF" stroke-width="2.5"/>
                <circle cx="17" cy="20" r="3.5" fill="#E9D5FF"/>
                <path d="M10 34l9-9 7 7 5-5 7 7" stroke="#C084FC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
              </svg>
              <span class="font-display text-sm font-bold text-white">Foto #${rec.id}</span>
-             <span class="text-[11px] text-purple-200/80 mt-0.5">Pon tu foto en CONFIG (img/foto${rec.id}.jpg)</span>
-           </div>`;
+             
+           </div><img src="${rec.imagen}" alt="${rec.titulo}" onerror="this.remove()" class="absolute inset-0 w-full h-52 object-cover rounded-2xl" /></div>`;
 
       card.innerHTML = `
         <div class="flip-inner">
@@ -2171,7 +2175,7 @@
           onStateChange: (e) => {
             setPlayingUI(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING);
             if (custom && e.data === YT.PlayerState.PLAYING) songLabel.textContent = player.getVideoData().title || 'Video de YouTube';
-            if (e.data === YT.PlayerState.ENDED) loadTrack(currentTrackIdx + 1, true);
+            if (e.data === YT.PlayerState.ENDED) saltar(1);
           },
           onError: () => {
             setPlayingUI(false);
@@ -2230,8 +2234,8 @@
       if (!ytReady) { songLabel.textContent = 'Cargando YouTube, intenta en un momento…'; return; }
       if (isPlaying) player.pauseVideo(); else player.playVideo();
     });
-    document.getElementById('btnPrevSong').addEventListener('click', () => loadTrack(currentTrackIdx - 1, true));
-    document.getElementById('btnNextSong').addEventListener('click', () => loadTrack(currentTrackIdx + 1, true));
+    document.getElementById('btnPrevSong').addEventListener('click', () => saltar(-1));
+    document.getElementById('btnNextSong').addEventListener('click', () => saltar(1));
     document.getElementById('btnShuffle').addEventListener('click', () => {
       let next = Math.floor(Math.random() * CONFIG.PLAYLIST.length);
       if (next === currentTrackIdx) next = (next + 1) % CONFIG.PLAYLIST.length;
@@ -2244,7 +2248,7 @@
       playerPanel.style.maxHeight = `calc(100vh - ${alto + 12}px)`;
       playerPanel.style.overflowY = 'auto';
       playerPanel.classList.remove('hidden');
-      ['video', 'playlist', 'lyrics'].forEach((t) => {
+      ['video', 'playlist'].forEach((t) => {
         document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle('hidden', t !== tabName);
       });
       document.querySelectorAll('.player-tab-btn').forEach((btn) => {
@@ -2258,7 +2262,7 @@
     document.querySelectorAll('.player-tab-btn').forEach((btn) => btn.addEventListener('click', () => openPlayerTab(btn.dataset.tab)));
     document.getElementById('btnOpenPlaylist').addEventListener('click', () => openPlayerTab('playlist'));
     document.getElementById('btnOpenVideo').addEventListener('click', () => openPlayerTab('video'));
-    document.getElementById('btnOpenLyrics').addEventListener('click', () => openPlayerTab('lyrics'));
+    document.getElementById('btnOpenLyrics').addEventListener('click', () => openPlayerTab('video'));
     document.getElementById('btnClosePanel').addEventListener('click', () => playerPanel.classList.add('hidden'));
 
     const musicSearchInput = document.getElementById('musicSearchInput');
@@ -2266,7 +2270,9 @@
       const val = musicSearchInput.value.trim();
       if (!val) return;
       const ytId = extractYoutubeId(val);
+      if (!ytId && token) { buscarYT(val); return; }
       if (ytId) {
+        cola = [];
         custom = true;
         songLabel.textContent = 'Video de YouTube';
         cargarVideo(ytId, true);
@@ -2345,6 +2351,82 @@
         playlistItems.appendChild(row);
       });
     }
+
+    /* ---------- CUENTA DE YOUTUBE ---------- */
+    let token = '', clienteGoogle = null, cola = [], colaPos = 0;
+
+    function saltar(d) {
+      if (custom && cola.length) ponerDeCola((colaPos + d + cola.length) % cola.length);
+      else loadTrack(currentTrackIdx + d, true);
+    }
+    function ponerDeCola(i) {
+      colaPos = i;
+      const v = cola[i];
+      custom = true;
+      songLabel.textContent = v.titulo;
+      cargarVideo(v.id, true);
+      lyricsHeader.textContent = `Letra: ${v.titulo}`;
+      const q = v.titulo.replace(/\(.*?\)|\[.*?\]|official|video|oficial|audio|lyrics|letra/gi, ' ').trim();
+      fetchLyrics({ artist: '', title: v.titulo, q }).then(() => { lyricsHeader.textContent = `Letra: ${v.titulo}`; });
+    }
+    const limpio = (t) => new DOMParser().parseFromString(t, 'text/html').body.textContent;
+
+    async function api(ruta) {
+      const res = await fetch(`https://www.googleapis.com/youtube/v3/${ruta}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (res.status === 401) { token = ''; $('btnGoogle').classList.remove('hidden'); }
+      if (!res.ok) throw new Error(res.status);
+      return res.json();
+    }
+    function boton(texto, clase, accion) {
+      const b = document.createElement('button');
+      b.className = clase; b.textContent = texto; b.addEventListener('click', accion);
+      return b;
+    }
+    function aviso(texto) { $('misVideos').textContent = texto; $('misVideos').style.fontSize = '12px'; }
+
+    async function mostrarVideos(ruta) {
+      aviso('Cargando…');
+      try {
+        const data = await api(ruta);
+        const videos = data.items.map((x) => ({
+          id: x.id.videoId || x.snippet.resourceId?.videoId || x.id,
+          titulo: limpio(x.snippet.title)
+        })).filter((v) => v.titulo !== 'Private video' && v.titulo !== 'Deleted video');
+        aviso(videos.length ? '' : 'No hay videos aquí.');
+        videos.forEach((v, i) => $('misVideos').appendChild(boton(v.titulo, 'block w-full text-left truncate px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-xs', () => { cola = videos; ponerDeCola(i); })));
+      } catch { aviso('No se pudo cargar. Vuelve a iniciar sesión o intenta más tarde.'); }
+    }
+    function buscarYT(q) {
+      mostrarVideos(`search?part=snippet&type=video&videoEmbeddable=true&maxResults=15&q=${encodeURIComponent(q)}`);
+    }
+    async function cargarListas() {
+      const chip = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 hover:bg-pink-300/25 border border-white/15';
+      const caja = $('misListas');
+      caja.innerHTML = '';
+      caja.appendChild(boton('Me gustan', chip, () => mostrarVideos('videos?part=snippet&myRating=like&maxResults=50')));
+      try {
+        const data = await api('playlists?part=snippet&mine=true&maxResults=50');
+        data.items.forEach((l) => caja.appendChild(boton(l.snippet.title, chip, () => mostrarVideos(`playlistItems?part=snippet&maxResults=50&playlistId=${l.id}`))));
+        $('btnGoogle').classList.add('hidden');
+      } catch { aviso('No se pudieron leer tus listas.'); }
+    }
+    if (CONFIG.GOOGLE_CLIENT_ID) {
+      const gis = document.createElement('script');
+      gis.src = 'https://accounts.google.com/gsi/client';
+      gis.onload = () => {
+        clienteGoogle = google.accounts.oauth2.initTokenClient({
+          client_id: CONFIG.GOOGLE_CLIENT_ID,
+          scope: 'https://www.googleapis.com/auth/youtube.readonly',
+          callback: (r) => { if (r.access_token) { token = r.access_token; cargarListas(); } }
+        });
+      };
+      document.head.appendChild(gis);
+    }
+    $('btnGoogle').addEventListener('click', () => {
+      if (clienteGoogle) clienteGoogle.requestAccessToken();
+      else aviso(CONFIG.GOOGLE_CLIENT_ID ? 'Google aún está cargando, intenta otra vez.' : 'Falta pegar el ID de cliente de Google en CONFIG.');
+    });
+
     // Primera canción: va aquí porque la lista ya existe
     loadTrack(currentTrackIdx, false);
 
@@ -2355,7 +2437,7 @@
       lyricsContent.textContent = 'Buscando letra...';
       let data = null;
       try {
-        const res = await fetch(`https://lrclib.net/api/search?artist_name=${encodeURIComponent(track.artist)}&track_name=${encodeURIComponent(track.title)}`);
+        const res = await fetch(`https://lrclib.net/api/search?artist_name=${encodeURIComponent(track.artist)}&track_name=${encodeURIComponent(track.title)}`.replace(/search\?.*/, (u) => track.q ? `search?q=${encodeURIComponent(track.q)}` : u));
         const lista = res.ok ? await res.json() : [];
         data = lista.find((x) => x.syncedLyrics) || lista.find((x) => x.plainLyrics);
       } catch {}
