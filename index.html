@@ -450,6 +450,20 @@
     .flip-card .flip-inner { display: grid; height: 100%; min-height: 22rem; }
     .flip-card .flip-face { position: relative; inset: auto; grid-area: 1 / 1; height: auto; }
     details > summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #FBCFE8; padding: 4px 0; }
+    #lyricsContent { height: max(230px, 34vh); max-height: none; scroll-behavior: smooth; }
+    #lyricsContent div { padding: 2px 8px; border-radius: 8px; }
+    #lyricsContent div.cantando { color: #fff; font-weight: 700; font-size: 1.15em; background: rgba(249,168,212,.28); }
+    #gripPanel { position: absolute; top: 2px; left: 4px; z-index: 5; cursor: nwse-resize; touch-action: none; color: #FBCFE8; font-size: 16px; line-height: 1; }
+    #btnRestaurar { display: none; }
+    @media (min-width: 768px) { #tabVideo .marco-video { max-width: 72vh; margin: 0 auto; } }
+    @media (max-width: 767px) { #gripPanel { display: none; } }
+    #playerPanel.mini { left: auto !important; right: 12px; transform: none !important; width: min(360px, calc(100vw - 24px)) !important; height: auto !important; padding: 8px !important; overflow: hidden !important; }
+    #playerPanel.mini > div:not(#tabVideo), #playerPanel.mini > #gripPanel, #playerPanel.mini #tabVideo > div > div:last-child, #playerPanel.mini #tabVideo p, #playerPanel.mini #boxLetra, #playerPanel.mini #btnMini { display: none !important; }
+    #playerPanel.mini #tabVideo > div { display: block; }
+    #playerPanel.mini .marco-video { max-width: none; }
+    #playerPanel.mini #btnRestaurar { display: block; }
+    #collage { columns: 2 180px; column-gap: 12px; }
+    #collage img { width: 100%; margin-bottom: 12px; border-radius: 16px; border: 4px solid rgba(255,255,255,.85); break-inside: avoid; }
   </style>
 </head>
 
@@ -1150,7 +1164,11 @@
       <p id="razonTexto" class="font-hand text-2xl sm:text-3xl text-white leading-snug max-w-xl mx-auto mt-3 min-h-[4rem]">Hay muchas guardadas aquí adentro…</p>
       <p id="razonContador" class="text-xs font-bold accent-soft mt-1"></p>
     </section>
-  </main>
+  <section id="seccionCollage" class="hidden max-w-5xl mx-auto px-4 py-8">
+    <h2 class="font-display text-2xl text-center text-white mb-4">Nuestro collage</h2>
+    <div id="collage"></div>
+  </section>
+</main>
 
   <!-- Ventana para cartas y festejos -->
   <div id="modalSorpresa" class="hidden fixed inset-0 flex items-center justify-center p-4">
@@ -1167,6 +1185,7 @@
        9. REPRODUCTOR NOCTURNO COMPLETO (SIEMPRE VISIBLE COMO HIJO DIRECTO DE BODY)
        ========================================================================= -->
   <div id="playerPanel" class="hidden fixed bottom-[78px] left-1/2 -translate-x-1/2 w-[min(1100px,calc(100vw-24px))] z-[1499] player-glass rounded-3xl p-4 sm:p-5">
+    <span id="gripPanel" title="Arrastra para cambiar el tamaño">◤</span>
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3 mb-3.5">
       <div class="flex items-center gap-1.5">
         <button data-tab="playlist" class="player-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-pink-300/25 text-pink-200 border border-pink-300/50 transition">
@@ -1205,7 +1224,11 @@
     <div id="tabVideo" class="hidden space-y-3">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
         <div class="md:col-span-7">
-          <div class="aspect-video w-full [&>iframe]:w-full [&>iframe]:h-full rounded-2xl overflow-hidden bg-black border border-white/20">
+          <div class="flex gap-2 mb-2">
+            <button id="btnMini" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white">Minimizar video ↘</button>
+            <button id="btnRestaurar" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white">Agrandar ↖</button>
+          </div>
+          <div class="marco-video aspect-video w-full [&>iframe]:w-full [&>iframe]:h-full rounded-2xl overflow-hidden bg-black border border-white/20">
             <div id="ytPlayer"></div>
           </div>
           <p class="text-[11px] text-purple-200/70 mt-1.5">
@@ -2216,8 +2239,8 @@
       while (i + 1 < lineas.length && lineas[i + 1].t <= t) i++;
       if (i !== lineaActiva) {
         lineaActiva = i;
-        lineas.forEach((l, n) => { l.el.style.color = n === i ? '#F9A8D4' : ''; l.el.style.fontWeight = n === i ? '700' : ''; });
-        if (i >= 0) lyricsContent.scrollTop = lineas[i].el.offsetTop - lyricsContent.clientHeight / 2;
+        lineas.forEach((l, n) => l.el.classList.toggle('cantando', n === i));
+        if (i >= 0) lyricsContent.scrollTop += lineas[i].el.getBoundingClientRect().top - lyricsContent.getBoundingClientRect().top - lyricsContent.clientHeight / 2 + 20;
       }
     }, 400);
 
@@ -2255,7 +2278,7 @@
       playerPanel.style.bottom = `${alto}px`;
       playerPanel.style.maxHeight = `calc(100vh - ${alto + 12}px)`;
       playerPanel.style.overflowY = 'auto';
-      playerPanel.classList.remove('hidden');
+      playerPanel.classList.remove('hidden', 'mini');
       ['video', 'playlist'].forEach((t) => {
         document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle('hidden', t !== tabName);
       });
@@ -2461,6 +2484,31 @@
       if (clienteGoogle) clienteGoogle.requestAccessToken();
       else aviso(CONFIG.GOOGLE_CLIENT_ID ? 'Google aún está cargando, intenta otra vez.' : 'Falta pegar el ID de cliente de Google en CONFIG.');
     });
+
+    /* ---------- TAMAÑO Y MINIATURA ---------- */
+    const grip = $('gripPanel');
+    grip.addEventListener('pointerdown', (e) => { e.preventDefault(); grip.setPointerCapture(e.pointerId); });
+    grip.addEventListener('pointermove', (e) => {
+      if (!grip.hasPointerCapture(e.pointerId)) return;
+      const r = playerPanel.getBoundingClientRect();
+      const ancho = Math.min(window.innerWidth - 24, Math.max(740, 2 * (r.left + r.width / 2 - e.clientX)));
+      const alto = Math.max(320, Math.min(r.bottom - 8, r.bottom - e.clientY));
+      playerPanel.style.width = `${ancho}px`;
+      playerPanel.style.height = `${alto}px`;
+    });
+    $('btnMini').addEventListener('click', () => { playerPanel.classList.add('mini'); playerPanel.scrollTop = 0; });
+    $('btnRestaurar').addEventListener('click', () => playerPanel.classList.remove('mini'));
+
+    /* ---------- COLLAGE: img/collage1.jpg, collage2.jpg, ... ---------- */
+    for (let n = 1; n <= 20; n++) {
+      const img = document.createElement('img');
+      img.alt = `Recuerdo ${n}`;
+      img.style.display = 'none';
+      img.onload = () => { img.style.display = ''; $('seccionCollage').classList.remove('hidden'); };
+      img.onerror = () => img.remove();
+      img.src = `img/collage${n}.jpg`;
+      $('collage').appendChild(img);
+    }
 
     // Primera canción: va aquí porque la lista ya existe
     loadTrack(currentTrackIdx, false);
