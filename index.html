@@ -643,9 +643,9 @@
 
       <!-- Próximos festejos -->
       <div class="mt-4 flex flex-col sm:flex-row justify-center gap-3 max-w-2xl mx-auto">
-        <div id="cajaMes" class="flex-1 rounded-3xl bg-pink-300/15 border-2 border-pink-200/60 px-5 py-5">
+        <div id="cajaMes" class="flex-1 rounded-3xl bg-pink-300/15 border-2 border-pink-200/60 px-4 py-3">
           <p class="text-[11px] font-bold uppercase tracking-widest text-pink-200">Nuestro día 10</p>
-          <p id="textoMes" class="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5"></p>
+          <p id="textoMes" class="font-display text-xl sm:text-2xl font-bold text-white mt-0.5"></p>
           <button id="btnFestejoMes" class="hidden kawaii-btn mt-2 px-4 py-1.5 rounded-full text-xs">Ver sorpresa ♥</button>
         </div>
       </div>
@@ -1194,6 +1194,7 @@
       <h3 id="modalTitulo" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1"></h3>
       <p id="modalTexto" class="font-hand text-2xl text-purple-50 leading-snug mt-4 whitespace-pre-line"></p>
       <img id="modalFoto" alt="Nuestra foto del día 10" class="hidden w-full max-h-64 object-contain rounded-2xl mt-4" />
+      <button id="btnOtraCarta" class="hidden mt-6 mx-1 px-6 py-2.5 rounded-full border border-pink-200/50 text-sm font-bold text-pink-100 hover:bg-white/10">Abrir otra carta ✉️</button>
       <button id="btnCerrarModal" class="kawaii-btn mt-6 px-7 py-2.5 rounded-full font-display text-sm">Guardar en mi corazón ♥</button>
     </div>
   </div>
@@ -1617,12 +1618,22 @@
         'Feliz aniversario. Me encanta celebrarlo cada mes contigo; aunque sean detalles pequeños, siguen y seguirán llenando mi corazón de alegría y amor por ti <3.'
       ],
 
+      // Mensaje propio para cada mes (7 = 10 de enero de 2027). Después del 12 se usan los de arriba.
+      MENSAJES_POR_MES: {
+        7: 'Siete meses, mi amor, y los primeros que celebramos en 2027. Quiero empezar el año como lo quiero terminar: contigo, riéndonos de cualquier cosa <3.',
+        8: 'Ocho meses. Febrero dicen que es el mes del amor, pero yo contigo lo siento todos los días. Gracias por ser mi lugar bonito ^^.',
+        9: 'Nueve meses queriéndote y todavía me dan ganas de contarte todo primero a ti. Eres mi persona favorita, no se te olvide :3.',
+        10: 'Diez meses un día 10. Te doy un diez de diez (bueno, un once). Gracias por tu paciencia, tu cariño y tus abrazos uvu.',
+        11: 'Once meses. Ya casi cumplimos un año y sigo igual de feliz de haberte elegido. Te quiero muchísimo, pelusito <33.',
+        12: '¡UN AÑO, mi amor! Gracias por cada día, los bonitos y los difíciles. Si pudiera volver al 10 de junio, te diría que sí otra vez. Te amo <3.'
+      },
+
       /* ---------- CARTAS "ÁBRELA CUANDO..." ---------- */
       CARTAS: [
-        { id: 'extranes', titulo: 'me extrañes', color: '#F9A8D4', texto: 'Yo también te estoy extrañando, seguro.\n\nPon una de tus canciones favoritas (de preferencia de amor), cierra los ojitos e imagina que te estoy abrazando muy fuerte. Y luego mándame un mensajito, que me va a encantar.' },
-        { id: 'dormir', titulo: 'no puedas dormir', color: '#C4B5FD', texto: 'Respira despacito. No tienes que resolver nada esta noche.\n\nAcomoda tu almohada, piensa en algo bonito que hayamos vivido y deja que Pelusita y yo te cuidemos desde aquí. Descansa, mi amor.' },
-        { id: 'maldia', titulo: 'tengas un mal día', color: '#93C5FD', texto: 'Lo siento mucho. Un mal día no cambia todo lo bueno que eres.\n\nToma agüita, come algo rico y, si quieres contarme, aquí estoy para escucharte sin prisa y sin presiones :3.' },
-        { id: 'sonreir', titulo: 'quieras sonreír', color: '#FEF08A', texto: 'Aviso oficial: hay alguien en este mundo que piensa en ti y sonríe solito.\n\nSí, soy yo. Te debo un beso en la frente y en tus labios, así que ve apartando el tuyo ^^.' }
+        { id: 'extranes', titulo: 'me extrañes', color: '#F9A8D4', texto: 'Yo también te estoy extrañando, seguro.\n\nPon una de tus canciones favoritas (de preferencia de amor), cierra los ojitos e imagina que te estoy abrazando muy fuerte. Y luego mándame un mensajito, que me va a encantar.', mas: ['Si me extrañas, mira una de nuestras fotos y acuérdate de que yo seguro estoy pensando en ti también.\n\nTe mando un abrazo apretado de esos que no quiero soltar ^^.', 'Estemos donde estemos, sigues siendo mi persona favorita.\n\nMándame un audio contándome cómo va tu día, quiero escuchar tu voz uvu.'] },
+        { id: 'dormir', titulo: 'no puedas dormir', color: '#C4B5FD', texto: 'Respira despacito. No tienes que resolver nada esta noche.\n\nAcomoda tu almohada, piensa en algo bonito que hayamos vivido y deja que Pelusita y yo te cuidemos desde aquí. Descansa, mi amor.', mas: ['Cierra los ojitos. Inhala contando hasta cuatro y suelta despacito.\n\nImagina que te estoy haciendo piojitos hasta que te quedes dormido <3.', 'Si tu cabeza no para, no pasa nada. Deja los pendientes para mañana.\n\nPiensa en la próxima vez que nos veamos y en todo lo que vamos a platicar :3.'] },
+        { id: 'maldia', titulo: 'tengas un mal día', color: '#93C5FD', texto: 'Lo siento mucho. Un mal día no cambia todo lo bueno que eres.\n\nToma agüita, come algo rico y, si quieres contarme, aquí estoy para escucharte sin prisa y sin presiones :3.', mas: ['Hoy pesó mucho, ¿verdad? No tienes que poder con todo.\n\nDescansa un ratito. Yo estoy de tu lado, hoy y mañana.', 'Estoy muy orgullosa de ti, incluso en los días en que sientes que no hiciste suficiente.\n\nTe quiero igual de bonito que siempre <3.'] },
+        { id: 'sonreir', titulo: 'quieras sonreír', color: '#FEF08A', texto: 'Aviso oficial: hay alguien en este mundo que piensa en ti y sonríe solito.\n\nSí, soy yo. Te debo un beso en la frente y en tus labios, así que ve apartando el tuyo ^^.', mas: ['Dato importante: eres el novio más lindo del mundo y no acepto reclamos ^w^.', 'Vale por un beso, un abrazo y una sesión de juego contigo. Se cobra cuando quieras :3.'] }
       ],
 
       /* ---------- FRASCO DE RAZONES (pon las tuyas) ---------- */
@@ -2674,13 +2685,17 @@
       document.getElementById('modalTitulo').textContent = titulo;
       document.getElementById('modalTexto').textContent = texto;
       const carta = document.getElementById('modalCarta');
+      document.getElementById('btnOtraCarta').classList.add('hidden');
       carta.style.maxHeight = '90vh'; carta.style.overflowY = 'auto';
       const foto = document.getElementById('modalFoto');
       foto.classList.add('hidden');
       if (fiesta === 'confeti') {
         const n = datosMes(new Date()).meses;
         foto.onload = () => foto.classList.remove('hidden');
-        foto.onerror = () => { if (!foto.src.endsWith('dia10.jpg')) foto.src = 'img/dia10.jpg'; };
+        foto.onerror = () => {
+          if (foto.src.startsWith('data:')) return;
+          foto.src = foto.src.endsWith('dia10.jpg') ? postalMes(n) : 'img/dia10.jpg';
+        };
         foto.src = `img/mes${n}.jpg`;
       }
       // En Año Nuevo primero se ven los fuegos solos y luego aparece el mensaje
@@ -2734,9 +2749,19 @@
     function mostrarAnioNuevo() {
       abrirModal('1 de enero', `¡Feliz ${fechaAnioNuevo.getFullYear()}! 🎆`, CONFIG.MENSAJE_ANIO_NUEVO, 'fuegos');
     }
+    function postalMes(n) {
+      const flores = ['💜', '🌷', '🌸', '🦋', '🌻', '💍'][(n - 1) % 6];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+        <rect width="600" height="360" rx="28" fill="#141c3c"/>
+        <circle cx="90" cy="70" r="3" fill="#fff"/><circle cx="510" cy="60" r="4" fill="#fde68a"/><circle cx="470" cy="290" r="3" fill="#fff"/><circle cx="120" cy="280" r="4" fill="#d8b4fe"/>
+        <text x="300" y="120" font-size="70" text-anchor="middle">${flores}</text>
+        <text x="300" y="230" font-size="64" font-family="Georgia,serif" fill="#f9a8d4" text-anchor="middle">${textoTiempo(n)}</text>
+        <text x="300" y="295" font-size="30" font-family="Georgia,serif" fill="#e9d5ff" text-anchor="middle">tú y yo ♥</text></svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
     function mostrarMes() {
       const { meses } = datosMes(new Date());
-      const mensaje = CONFIG.MENSAJES_MES[(meses - 1) % CONFIG.MENSAJES_MES.length];
+      const mensaje = CONFIG.MENSAJES_POR_MES[meses] || CONFIG.MENSAJES_MES[(meses - 1) % CONFIG.MENSAJES_MES.length];
       abrirModal('Hoy es nuestro día 10', `¡${textoTiempo(meses)} juntos!`, mensaje, 'confeti');
     }
 
@@ -2744,14 +2769,7 @@
     function revisarFestejos() {
       if (!introOverlay.classList.contains('is-hidden')) return;
       const ahora = new Date();
-      if (esAnioNuevo(ahora)) {
-        if (ultimoFestejo !== 'anio') {
-          ultimoFestejo = 'anio';
-          let visto = false;
-          try { visto = localStorage.getItem('jardin_anio_visto') === '1'; localStorage.setItem('jardin_anio_visto', '1'); } catch {}
-          if (!visto || PRUEBA === 'anonuevo') mostrarAnioNuevo();
-        }
-      }
+      if (PRUEBA === 'anonuevo' && ultimoFestejo !== 'anio') { ultimoFestejo = 'anio'; mostrarAnioNuevo(); }
       if (PRUEBA !== 'anonuevo' && datosMes(ahora).faltan === 0) {
         const clave = `mes-${datosMes(ahora).meses}`;
         if (ultimoFestejo !== clave) { ultimoFestejo = clave; mostrarMes(); }
@@ -2808,12 +2826,21 @@
             try { localStorage.setItem(CARTAS_KEY, JSON.stringify(cartasAbiertas)); } catch {}
             renderCartas();
           }
-          abrirModal('Ábrela cuando…', `Cuando ${carta.titulo}`, carta.texto);
+          verCarta(carta, 0);
         });
         grid.appendChild(sobre);
       });
     }
     renderCartas();
+
+    let cartaActual = null, numCarta = 0;
+    function verCarta(carta, i) {
+      const textos = [carta.texto, ...(carta.mas || [])];
+      abrirModal(`Carta ${i + 1} de ${textos.length}`, `Cuando ${carta.titulo}`, textos[i]);
+      cartaActual = carta; numCarta = i;
+      $('btnOtraCarta').classList.remove('hidden');
+    }
+    $('btnOtraCarta').addEventListener('click', () => verCarta(cartaActual, (numCarta + 1) % (1 + (cartaActual.mas || []).length)));
 
     /* =========================================================================
        FRASCO DE RAZONES (no repite hasta que salgan todas)
