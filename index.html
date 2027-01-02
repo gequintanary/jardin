@@ -475,6 +475,9 @@
     #tabVideo.con-letra .marco-video { max-width: 46vh; }
     #tabVideo.con-letra p { display: none; }
     #playerPanel.mini #tabVideo .marco-video { max-width: none; }
+    #cajaMes.es-hoy { animation: latido 1.8s ease-in-out infinite; box-shadow: 0 0 35px rgba(249,168,212,.6); }
+    @keyframes latido { 50% { transform: scale(1.03); } }
+    #collage video { display: block; width: 100%; border-radius: 16px; }
   </style>
 <link rel="apple-touch-icon" href="icono.png">
 <link rel="icon" href="icono.png">
@@ -640,17 +643,14 @@
 
       <!-- Próximos festejos -->
       <div class="mt-4 flex flex-col sm:flex-row justify-center gap-3 max-w-2xl mx-auto">
-        <div id="cajaAnioNuevo" class="hidden flex-1 rounded-2xl bg-amber-300/10 border border-amber-200/40 px-4 py-3">
-          <p class="text-[11px] font-bold uppercase tracking-widest text-amber-200">Nuestro primer Año Nuevo</p>
-          <p id="textoAnioNuevo" class="font-display text-lg font-bold text-white tabular-nums mt-0.5"></p>
-          <button id="btnAnioNuevo" class="hidden kawaii-btn mt-2 px-4 py-1.5 rounded-full text-xs">Ver mensaje ✨</button>
-        </div>
-        <div class="flex-1 rounded-2xl bg-pink-300/10 border border-pink-200/40 px-4 py-3">
+        <div id="cajaMes" class="flex-1 rounded-3xl bg-pink-300/15 border-2 border-pink-200/60 px-5 py-5">
           <p class="text-[11px] font-bold uppercase tracking-widest text-pink-200">Nuestro día 10</p>
-          <p id="textoMes" class="font-display text-lg font-bold text-white mt-0.5"></p>
+          <p id="textoMes" class="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5"></p>
           <button id="btnFestejoMes" class="hidden kawaii-btn mt-2 px-4 py-1.5 rounded-full text-xs">Ver sorpresa ♥</button>
         </div>
       </div>
+
+      <button id="btnAnioNuevo" class="hidden mt-3 mx-auto px-3 py-1 rounded-full text-[11px] text-amber-200 border border-amber-200/30 hover:bg-amber-200/10">🎆 Recuerdo de Año Nuevo</button>
 
       <!-- 4. Banner de Buenas Noches (con botón Ocultar que activa el botón flotante) -->
       <div id="goodnightBanner" class="hidden relative z-30 mt-6 rounded-2xl bg-[#0F172A]/95 border border-amber-200/45 p-5 text-center shadow-lg">
@@ -1193,6 +1193,7 @@
       <p id="modalEtiqueta" class="text-[11px] font-bold uppercase tracking-widest accent-soft"></p>
       <h3 id="modalTitulo" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1"></h3>
       <p id="modalTexto" class="font-hand text-2xl text-purple-50 leading-snug mt-4 whitespace-pre-line"></p>
+      <img id="modalFoto" alt="Nuestra foto del día 10" class="hidden w-full max-h-64 object-contain rounded-2xl mt-4" />
       <button id="btnCerrarModal" class="kawaii-btn mt-6 px-7 py-2.5 rounded-full font-display text-sm">Guardar en mi corazón ♥</button>
     </div>
   </div>
@@ -2516,23 +2517,34 @@
     $('btnRestaurar').addEventListener('click', () => playerPanel.classList.remove('mini'));
 
     /* ---------- COLLAGE: img/collage1.jpg, collage2.jpg, ... ---------- */
-    for (let n = 1; n <= 20; n++) {
-      const foto = document.createElement('figure');
-      foto.className = 'kawaii-card photo-glow-card';
-      foto.style.display = 'none';
-      const img = document.createElement('img');
-      img.alt = `Recuerdo ${n}`;
+    const adornos = ['💜', '⭐', '🌸', '🌙', '🦋', '🌻', '🐾', '✨', '🎀', '🍓'];
+    function agregarRecuerdo(n, esVideo) {
+      const marco = document.createElement('figure');
+      marco.className = 'kawaii-card photo-glow-card';
+      marco.style.display = 'none';
+      const medio = document.createElement(esVideo ? 'video' : 'img');
       const pie = document.createElement('figcaption');
-      pie.className = 'font-hand';
-      const adornos = ['💜', '⭐', '🌸', '🌙', '🦋', '🌻', '🐾', '✨', '🎀', '🍓'];
-      pie.textContent = adornos[(n - 1) % adornos.length];
       pie.className = 'adorno';
-      img.onload = () => { foto.style.display = ''; $('seccionCollage').classList.remove('hidden'); };
-      img.onerror = () => foto.remove();
-      img.src = `img/collage${n}.jpg`;
-      foto.append(img, pie);
-      $('collage').appendChild(foto);
+      pie.textContent = esVideo ? '🎬' : adornos[(n - 1) % adornos.length];
+      const mostrar = () => { marco.style.display = ''; $('seccionCollage').classList.remove('hidden'); };
+      medio.onerror = () => marco.remove();
+      if (esVideo) {
+        medio.controls = true;
+        medio.playsInline = true;
+        medio.preload = 'metadata';
+        medio.onloadedmetadata = mostrar;
+        medio.onplay = () => { if (ytReady) player.pauseVideo(); };
+        medio.src = `img/video${n}.mp4`;
+      } else {
+        medio.alt = `Recuerdo ${n}`;
+        medio.onload = mostrar;
+        medio.src = `img/collage${n}.jpg`;
+      }
+      marco.append(medio, pie);
+      $('collage').appendChild(marco);
     }
+    for (let n = 1; n <= 60; n++) agregarRecuerdo(n, false);
+    for (let n = 1; n <= 15; n++) agregarRecuerdo(n, true);
 
     /* ---------- ALTO DE LA LETRA: llena lo que queda del panel ---------- */
     function ajustarLetra() {
@@ -2662,6 +2674,15 @@
       document.getElementById('modalTitulo').textContent = titulo;
       document.getElementById('modalTexto').textContent = texto;
       const carta = document.getElementById('modalCarta');
+      carta.style.maxHeight = '90vh'; carta.style.overflowY = 'auto';
+      const foto = document.getElementById('modalFoto');
+      foto.classList.add('hidden');
+      if (fiesta === 'confeti') {
+        const n = datosMes(new Date()).meses;
+        foto.onload = () => foto.classList.remove('hidden');
+        foto.onerror = () => { if (!foto.src.endsWith('dia10.jpg')) foto.src = 'img/dia10.jpg'; };
+        foto.src = `img/mes${n}.jpg`;
+      }
       // En Año Nuevo primero se ven los fuegos solos y luego aparece el mensaje
       const conEspera = fiesta === 'fuegos' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       carta.style.animationDelay = conEspera ? '3s' : '0s';
@@ -2724,8 +2745,14 @@
       if (!introOverlay.classList.contains('is-hidden')) return;
       const ahora = new Date();
       if (esAnioNuevo(ahora)) {
-        if (ultimoFestejo !== 'anio') { ultimoFestejo = 'anio'; mostrarAnioNuevo(); }
-      } else if (datosMes(ahora).faltan === 0) {
+        if (ultimoFestejo !== 'anio') {
+          ultimoFestejo = 'anio';
+          let visto = false;
+          try { visto = localStorage.getItem('jardin_anio_visto') === '1'; localStorage.setItem('jardin_anio_visto', '1'); } catch {}
+          if (!visto || PRUEBA === 'anonuevo') mostrarAnioNuevo();
+        }
+      }
+      if (PRUEBA !== 'anonuevo' && datosMes(ahora).faltan === 0) {
         const clave = `mes-${datosMes(ahora).meses}`;
         if (ultimoFestejo !== clave) { ultimoFestejo = clave; mostrarMes(); }
       }
@@ -2734,28 +2761,15 @@
     function actualizarFestejos() {
       const ahora = new Date();
 
-      const caja = document.getElementById('cajaAnioNuevo');
-      const texto = document.getElementById('textoAnioNuevo');
-      const boton = document.getElementById('btnAnioNuevo');
-      const yaLlego = esAnioNuevo(ahora);
-      const falta = fechaAnioNuevo - ahora;
-      const cerca = falta > 0 && falta < 8 * 86400000;
-      caja.classList.toggle('hidden', !yaLlego && !cerca);
-      boton.classList.toggle('hidden', !yaLlego);
-      if (yaLlego) {
-        texto.textContent = '¡Ya llegó!';
-      } else if (cerca) {
-        const dias = Math.floor(falta / 86400000);
-        const reloj = [falta / 3600000 % 24, falta / 60000 % 60, falta / 1000 % 60]
-          .map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
-        texto.textContent = `Faltan ${dias ? `${dias} d ` : ''}${reloj}`;
-      }
+      document.getElementById('btnAnioNuevo').classList.toggle('hidden', !(PRUEBA === 'anonuevo' || ahora >= fechaAnioNuevo));
 
       const { meses, faltan } = datosMes(ahora);
       document.getElementById('textoMes').textContent = faltan === 0
         ? `¡Hoy cumplimos ${textoTiempo(meses)}!`
         : `${textoTiempo(meses)} en ${faltan} día${faltan === 1 ? '' : 's'}`;
       document.getElementById('btnFestejoMes').classList.toggle('hidden', faltan !== 0);
+
+      document.getElementById('cajaMes').classList.toggle('es-hoy', faltan === 0);
 
       revisarFestejos();
     }
